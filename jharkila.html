@@ -35,6 +35,15 @@ ul{margin:0;padding-left:18px;text-align:left}
 .green{color:green}
 .red{color:#dc3545}
 .empty{text-align:center;color:#777;padding:12px}
+.daysBtn{
+  border:0;background:transparent;color:#176b2d;
+  font-size:18px;font-weight:bold;text-decoration:underline;
+  cursor:pointer;padding:2px 5px;border-radius:4px;
+}
+.daysBtn:active{background:#d9f5df}
+.workDateTable{margin-top:12px}
+.workDateTable th{background:#eee}
+.workDateTable td{font-size:14px;padding:9px}
 
 .totalBtn{
 width:100%;
@@ -103,7 +112,9 @@ body{background:white;padding:0;display:block}
 <h3 id="accountName">लेबर खाता</h3>
 
 <div class="summary">
-<div>कुल काम<strong id="totalDays">0</strong></div>
+<div>कुल काम<strong>
+      <button type="button" class="daysBtn" id="totalDays" onclick="openWorkDates()">0 दिन</button>
+    </strong></div>
 <div>कुल मजदूरी<strong id="totalWage">₹0</strong></div>
 <div>Advance<strong id="totalAdvance" class="green">₹0</strong></div>
 <div>अब तक कितना दिए<strong id="totalPayment" class="green">₹0</strong></div>
@@ -122,6 +133,21 @@ body{background:white;padding:0;display:block}
 अभी कोई भुगतान या एडवांस नहीं है।
 </div>
 </div>
+</div>
+
+<!-- WORKER WORK DATES MODAL -->
+<div class="modal" id="workDatesModal">
+  <div class="modalBox">
+    <button class="close" onclick="closeWorkDates()">बंद करें ✕</button>
+    <h3 id="workDatesTitle">📅 काम की तारीखें</h3>
+    <table class="workDateTable">
+      <thead><tr><th>काम की तारीख</th></tr></thead>
+      <tbody id="workDatesList"></tbody>
+    </table>
+    <div id="workDatesEmpty" class="empty" style="display:none">
+      काम की तारीख उपलब्ध नहीं है।
+    </div>
+  </div>
 </div>
 
 <!-- ALL WORKERS TOTAL ACCOUNT MODAL -->
@@ -151,7 +177,7 @@ const DAILY_RATE=350;
 let attendance=[];
 let workers=[];
 let payments=[];
-let selectedWorker=null;
+let selectedWorker=null;\nlet selectedWorkDates=[];
 
 function safe(value){
 return String(value??"").replace(/[&<>"']/g,c=>({
@@ -403,6 +429,39 @@ document.getElementById("paymentEmpty").style.display=
 workerPayments.length?"none":"block";
 }
 
+/* WORKER WORK DATES */
+function formatHindiDate(value){
+  const parts=String(value||"").split("-");
+  if(parts.length!==3)return String(value||"");
+  const day=parts[0].padStart(2,"0");
+  const month=Number(parts[1]);
+  let year=parts[2];
+  if(year.length===2)year="20"+year;
+  const months=[
+    "जनवरी","फरवरी","मार्च","अप्रैल","मई","जून",
+    "जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"
+  ];
+  if(month<1||month>12)return String(value||"");
+  return `${day} ${months[month-1]} ${year}`;
+}
+
+window.openWorkDates=function(){
+  if(!selectedWorker)return;
+  document.getElementById("workDatesTitle").textContent=
+    "📅 "+selectedWorker.name+" — काम की तारीखें";
+  const list=document.getElementById("workDatesList");
+  list.innerHTML=selectedWorkDates.map(date=>
+    `<tr><td>${safe(formatHindiDate(date))}</td></tr>`
+  ).join("");
+  document.getElementById("workDatesEmpty").style.display=
+    selectedWorkDates.length?"none":"block";
+  document.getElementById("workDatesModal").style.display="block";
+};
+
+window.closeWorkDates=function(){
+  document.getElementById("workDatesModal").style.display="none";
+};
+
 /* ALL WORKERS TOTAL ACCOUNT */
 window.openTotalAccount=function(){
 document.getElementById("totalModal").style.display="block";
@@ -470,6 +529,10 @@ balanceElement.className=balance>=0?"green":"red";
 /* MODAL CLOSE */
 document.getElementById("accountModal").addEventListener("click",e=>{
 if(e.target.id==="accountModal")closeAccount();
+});
+
+document.getElementById("workDatesModal").addEventListener("click",e=>{
+  if(e.target.id==="workDatesModal")closeWorkDates();
 });
 
 document.getElementById("totalModal").addEventListener("click",e=>{
