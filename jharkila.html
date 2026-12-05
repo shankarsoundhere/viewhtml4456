@@ -177,7 +177,8 @@ const DAILY_RATE=350;
 let attendance=[];
 let workers=[];
 let payments=[];
-let selectedWorker=null;\nlet selectedWorkDates=[];
+let selectedWorker=null;
+let selectedWorkDates=[];
 
 function safe(value){
 return String(value??"").replace(/[&<>"']/g,c=>({
@@ -388,7 +389,8 @@ attendance.forEach(row=>{
 if(matchesWorker(row,groupedWorker))workDates.add(row.date);
 });
 
-let days=workDates.size;
+selectedWorkDates=[...workDates].sort((a,b)=>sortDate(a)-sortDate(b));
+let days=selectedWorkDates.length;
 let wage=days*DAILY_RATE;
 
 let workerPayments=payments.filter(p=>memberIds.includes(p.workerId));
