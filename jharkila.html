@@ -412,7 +412,36 @@ window.closeWorkDates=function(){
 document.getElementById("workDatesModal").style.display="none";
 };
 
-/* TOTAL ACCOUNT */
+/* TOTAL ACCOUNT - ONLY WORKERS WITH ATTENDANCE */
+function getAttendanceWorkerGroups(){
+let groups={};
+
+workers.forEach(w=>{
+let key=normalizeName(w.name);
+if(!key)return;
+
+if(!groups[key]){
+groups[key]={
+name:w.name,
+aliases:[...w.aliases],
+memberIds:[w.id]
+};
+}else{
+groups[key].memberIds.push(w.id);
+w.aliases.forEach(a=>{
+if(a&&!groups[key].aliases.some(x=>normalizeName(x)===normalizeName(a))){
+groups[key].aliases.push(a);
+}
+});
+}
+});
+
+/* सिर्फ उन्हीं मजदूरों को रखें जिनकी हाजिरी है */
+return Object.values(groups).filter(w=>
+attendance.some(row=>matchesWorker(row,w))
+);
+}
+
 window.openTotalAccount=function(){
 document.getElementById("totalModal").style.display="block";
 renderTotalAccount();
@@ -423,32 +452,37 @@ document.getElementById("totalModal").style.display="none";
 };
 
 function renderTotalAccount(){
-let groups={};
+let activeGroups=getAttendanceWorkerGroups();
 
-workers.forEach(w=>{
-let key=normalizeName(w.name);
-if(!key)return;
-if(!groups[key]){
-groups[key]={name:w.name,aliases:[...w.aliases],memberIds:[w.id]};
-}else{
-groups[key].memberIds.push(w.id);
-w.aliases.forEach(a=>{
-if(!groups[key].aliases.some(x=>normalizeName(x)===normalizeName(a)))groups[key].aliases.push(a);
-});
+let totalWage=0;
+let activeWorkerIds=new Set();
+
+activeGroups.forEach(w=>{
+let workDates=new Set();
+
+attendance.forEach(row=>{
+if(matchesWorker(row,w) && row.date){
+workDates.add(row.date);
 }
 });
 
-let totalWage=0;
-Object.values(groups).forEach(w=>{
-let workDates=new Set();
-attendance.forEach(row=>{
-if(matchesWorker(row,w))workDates.add(row.date);
-});
 totalWage+=workDates.size*DAILY_RATE;
+w.memberIds.forEach(id=>activeWorkerIds.add(id));
 });
 
-let totalAdvance=payments.filter(p=>p.type==="Advance").reduce((sum,p)=>sum+p.amount,0);
-let totalPayment=payments.filter(p=>p.type!=="Advance").reduce((sum,p)=>sum+p.amount,0);
+/* केवल हाजिरी वाले मजदूरों के भुगतान जोड़ें */
+let activePayments=payments.filter(p=>
+activeWorkerIds.has(p.workerId)
+);
+
+let totalAdvance=activePayments
+.filter(p=>p.type==="Advance")
+.reduce((sum,p)=>sum+Number(p.amount||0),0);
+
+let totalPayment=activePayments
+.filter(p=>p.type!=="Advance")
+.reduce((sum,p)=>sum+Number(p.amount||0),0);
+
 let totalGiven=totalAdvance+totalPayment;
 let balance=totalWage-totalGiven;
 
