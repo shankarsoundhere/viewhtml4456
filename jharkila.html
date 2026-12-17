@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -35,30 +36,13 @@ ul{margin:0;padding-left:18px;text-align:left}
 .green{color:green}
 .red{color:#dc3545}
 .empty{text-align:center;color:#777;padding:12px}
-.daysBtn{
-  border:0;background:transparent;color:#176b2d;
-  font-size:18px;font-weight:bold;text-decoration:underline;
-  cursor:pointer;padding:2px 5px;border-radius:4px;
-}
+.daysBtn{border:0;background:transparent;color:#176b2d;font-size:18px;font-weight:bold;text-decoration:underline;cursor:pointer;padding:2px 5px;border-radius:4px}
 .daysBtn:active{background:#d9f5df}
 .workDateTable{margin-top:12px}
 .workDateTable th{background:#eee}
 .workDateTable td{font-size:14px;padding:9px}
-
-.totalBtn{
-width:100%;
-margin-top:20px;
-padding:14px;
-border:0;
-border-radius:7px;
-background:#176b2d;
-color:white;
-font-size:17px;
-font-weight:bold;
-cursor:pointer;
-}
+.totalBtn{width:100%;margin-top:20px;padding:14px;border:0;border-radius:7px;background:#176b2d;color:white;font-size:17px;font-weight:bold;cursor:pointer}
 .totalBtn:active{background:#0d5020}
-
 @media(max-width:800px){
 body{display:block;padding:8px}
 .page{width:100%;min-height:auto;padding:10px;box-shadow:none}
@@ -87,34 +71,26 @@ body{background:white;padding:0;display:block}
 </table>
 
 <h4>Note</h4>
-<div class="noteBox">
-<ul id="noteList"></ul>
-</div>
+<div class="noteBox"><ul id="noteList"></ul></div>
 
 <h4>👷 झारकिला हिसाब</h4>
 <div id="workerList" class="workerList">
 <div class="empty">लेबर लोड हो रहे हैं...</div>
 </div>
 
-<button class="totalBtn" onclick="openTotalAccount()">
-📊 Total
-</button>
+<button class="totalBtn" onclick="openTotalAccount()">📊 Total</button>
 
-<div class="back">
-<a href="index.html">⬅ वापस जाए</a>
-</div>
+<div class="back"><a href="index.html">⬅ वापस जाए</a></div>
 </div>
 
-<!-- WORKER ACCOUNT MODAL -->
+<!-- WORKER ACCOUNT -->
 <div class="modal" id="accountModal">
 <div class="modalBox">
 <button class="close" onclick="closeAccount()">बंद करें ✕</button>
 <h3 id="accountName">लेबर खाता</h3>
 
 <div class="summary">
-<div>कुल काम<strong>
-      <button type="button" class="daysBtn" id="totalDays" onclick="openWorkDates()">0 दिन</button>
-    </strong></div>
+<div>कुल काम<strong><button type="button" class="daysBtn" id="totalDays" onclick="openWorkDates()">0 दिन</button></strong></div>
 <div>कुल मजदूरी<strong id="totalWage">₹0</strong></div>
 <div>Advance<strong id="totalAdvance" class="green">₹0</strong></div>
 <div>अब तक कितना दिए<strong id="totalPayment" class="green">₹0</strong></div>
@@ -124,38 +100,31 @@ body{background:white;padding:0;display:block}
 
 <h4>📒 भुगतान / एडवांस हिसाब</h4>
 <table class="accountTable">
-<thead>
-<tr><th>तारीख</th><th>विवरण</th><th>रकम</th></tr>
-</thead>
+<thead><tr><th>तारीख</th><th>विवरण</th><th>रकम</th></tr></thead>
 <tbody id="paymentList"></tbody>
 </table>
-<div id="paymentEmpty" class="empty" style="display:none">
-अभी कोई भुगतान या एडवांस नहीं है।
-</div>
+<div id="paymentEmpty" class="empty" style="display:none">अभी कोई भुगतान या एडवांस नहीं है।</div>
 </div>
 </div>
 
-<!-- WORKER WORK DATES MODAL -->
+<!-- WORK DATES -->
 <div class="modal" id="workDatesModal">
-  <div class="modalBox">
-    <button class="close" onclick="closeWorkDates()">बंद करें ✕</button>
-    <h3 id="workDatesTitle">📅 काम की तारीखें</h3>
-    <table class="workDateTable">
-      <thead><tr><th>काम की तारीख</th></tr></thead>
-      <tbody id="workDatesList"></tbody>
-    </table>
-    <div id="workDatesEmpty" class="empty" style="display:none">
-      काम की तारीख उपलब्ध नहीं है।
-    </div>
-  </div>
+<div class="modalBox">
+<button class="close" onclick="closeWorkDates()">बंद करें ✕</button>
+<h3 id="workDatesTitle">📅 काम की तारीखें</h3>
+<table class="workDateTable">
+<thead><tr><th>काम की तारीख</th></tr></thead>
+<tbody id="workDatesList"></tbody>
+</table>
+<div id="workDatesEmpty" class="empty" style="display:none">काम की तारीख उपलब्ध नहीं है।</div>
+</div>
 </div>
 
-<!-- ALL WORKERS TOTAL ACCOUNT MODAL -->
+<!-- TOTAL -->
 <div class="modal" id="totalModal">
 <div class="modalBox">
 <button class="close" onclick="closeTotalAccount()">बंद करें ✕</button>
 <h3>📊 टोटल पैसा</h3>
-
 <div class="summary">
 <div>कुल पैसा<strong id="allWage">₹0</strong></div>
 <div>कुल Advance<strong id="allAdvance" class="green">₹0</strong></div>
@@ -163,7 +132,6 @@ body{background:white;padding:0;display:block}
 <div>टोटल कितना दे चुके है।<strong id="allGiven" class="green">₹0</strong></div>
 <div style="grid-column:1/-1">अभी इतना देना है।<strong id="allBalance" class="red">₹0</strong></div>
 </div>
-
 </div>
 </div>
 
@@ -251,7 +219,7 @@ if(selectedWorker)showAccount(selectedWorker.id);
 if(document.getElementById("totalModal").style.display==="block")renderTotalAccount();
 });
 
-/* ADVANCE AND PAYMENT RECORDS */
+/* PAYMENTS */
 onSnapshot(collection(db,"jharkila_payments"),snap=>{
 payments=[];
 snap.forEach(d=>{
@@ -282,23 +250,28 @@ let html=`
 <td>तारीख</td><td>1</td><td>2</td><td>3</td>
 <td>4</td><td>5</td><td>6</td>
 </tr>`;
-
 attendance.forEach(x=>{
 html+=`
 <tr>
 <td>${safe(x.date)}</td>
-<td>${safe(x.n1)}</td>
-<td>${safe(x.n2)}</td>
-<td>${safe(x.n3)}</td>
-<td>${safe(x.n4)}</td>
-<td>${safe(x.n5)}</td>
-<td>${safe(x.n6)}</td>
+<td>${safe(x.n1)}</td><td>${safe(x.n2)}</td>
+<td>${safe(x.n3)}</td><td>${safe(x.n4)}</td>
+<td>${safe(x.n5)}</td><td>${safe(x.n6)}</td>
 </tr>`;
 });
 document.getElementById("mainTable").innerHTML=html;
 }
 
-/* WORKER LIST - HIDDEN WORKERS EXCLUDED */
+/* MATCH WORKER NAME */
+function matchesWorker(row,w){
+let names=[w.name,...w.aliases].filter(Boolean).map(normalizeName);
+return ["n1","n2","n3","n4","n5","n6"].some(key=>{
+let value=normalizeName(row[key]);
+return value&&names.includes(value);
+});
+}
+
+/* WORKER LIST - ONLY WORKERS WITH ATTENDANCE */
 function renderWorkers(){
 let html="";
 let groups={};
@@ -326,7 +299,9 @@ if(w.hidden)groups[key].hidden=true;
 });
 
 let visible=Object.values(groups).filter(w=>
-w.active!==false && !w.hidden
+w.active!==false &&
+!w.hidden &&
+attendance.some(row=>matchesWorker(row,w))
 );
 
 visible.forEach(w=>{
@@ -338,18 +313,6 @@ html+=`
 
 document.getElementById("workerList").innerHTML=
 html||'<div class="empty">अभी कोई लेबर नहीं है।</div>';
-}
-
-/* MATCH WORKER NAME */
-function matchesWorker(row,w){
-let names=[w.name,...w.aliases]
-.filter(Boolean)
-.map(normalizeName);
-
-return ["n1","n2","n3","n4","n5","n6"].some(key=>{
-let value=normalizeName(row[key]);
-return value&&names.includes(value);
-});
 }
 
 /* OPEN ACCOUNT */
@@ -371,7 +334,6 @@ let w=workers.find(x=>x.id===id);
 if(!w)return;
 
 selectedWorker=w;
-
 let group=workers.filter(x=>x.name&&normalizeName(x.name)===normalizeName(w.name));
 let memberIds=group.map(x=>x.id);
 
@@ -392,15 +354,10 @@ if(matchesWorker(row,groupedWorker))workDates.add(row.date);
 selectedWorkDates=[...workDates].sort((a,b)=>sortDate(a)-sortDate(b));
 let days=selectedWorkDates.length;
 let wage=days*DAILY_RATE;
-
 let workerPayments=payments.filter(p=>memberIds.includes(p.workerId));
 
-let advance=workerPayments.filter(p=>p.type==="Advance")
-.reduce((sum,p)=>sum+p.amount,0);
-
-let paid=workerPayments.filter(p=>p.type!=="Advance")
-.reduce((sum,p)=>sum+p.amount,0);
-
+let advance=workerPayments.filter(p=>p.type==="Advance").reduce((sum,p)=>sum+p.amount,0);
+let paid=workerPayments.filter(p=>p.type!=="Advance").reduce((sum,p)=>sum+p.amount,0);
 let totalGiven=advance+paid;
 let balance=wage-totalGiven;
 
@@ -425,46 +382,37 @@ ${p.note?"<br>"+safe(p.note):""}</td>
 <td>${money(p.amount)}</td>
 </tr>`;
 });
-
 document.getElementById("paymentList").innerHTML=html;
-document.getElementById("paymentEmpty").style.display=
-workerPayments.length?"none":"block";
+document.getElementById("paymentEmpty").style.display=workerPayments.length?"none":"block";
 }
 
-/* WORKER WORK DATES */
+/* WORK DATES */
 function formatHindiDate(value){
-  const parts=String(value||"").split("-");
-  if(parts.length!==3)return String(value||"");
-  const day=parts[0].padStart(2,"0");
-  const month=Number(parts[1]);
-  let year=parts[2];
-  if(year.length===2)year="20"+year;
-  const months=[
-    "जनवरी","फरवरी","मार्च","अप्रैल","मई","जून",
-    "जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"
-  ];
-  if(month<1||month>12)return String(value||"");
-  return `${day} ${months[month-1]} ${year}`;
+const parts=String(value||"").split("-");
+if(parts.length!==3)return String(value||"");
+const day=parts[0].padStart(2,"0");
+const month=Number(parts[1]);
+let year=parts[2];
+if(year.length===2)year="20"+year;
+const months=["जनवरी","फरवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
+if(month<1||month>12)return String(value||"");
+return `${day} ${months[month-1]} ${year}`;
 }
 
 window.openWorkDates=function(){
-  if(!selectedWorker)return;
-  document.getElementById("workDatesTitle").textContent=
-    "📅 "+selectedWorker.name+" — काम की तारीखें";
-  const list=document.getElementById("workDatesList");
-  list.innerHTML=selectedWorkDates.map(date=>
-    `<tr><td>${safe(formatHindiDate(date))}</td></tr>`
-  ).join("");
-  document.getElementById("workDatesEmpty").style.display=
-    selectedWorkDates.length?"none":"block";
-  document.getElementById("workDatesModal").style.display="block";
+if(!selectedWorker)return;
+document.getElementById("workDatesTitle").textContent="📅 "+selectedWorker.name+" — काम की तारीखें";
+document.getElementById("workDatesList").innerHTML=selectedWorkDates.map(date=>
+`<tr><td>${safe(formatHindiDate(date))}</td></tr>`).join("");
+document.getElementById("workDatesEmpty").style.display=selectedWorkDates.length?"none":"block";
+document.getElementById("workDatesModal").style.display="block";
 };
 
 window.closeWorkDates=function(){
-  document.getElementById("workDatesModal").style.display="none";
+document.getElementById("workDatesModal").style.display="none";
 };
 
-/* ALL WORKERS TOTAL ACCOUNT */
+/* TOTAL ACCOUNT */
 window.openTotalAccount=function(){
 document.getElementById("totalModal").style.display="block";
 renderTotalAccount();
@@ -480,25 +428,17 @@ let groups={};
 workers.forEach(w=>{
 let key=normalizeName(w.name);
 if(!key)return;
-
 if(!groups[key]){
-groups[key]={
-name:w.name,
-aliases:[...w.aliases],
-memberIds:[w.id]
-};
+groups[key]={name:w.name,aliases:[...w.aliases],memberIds:[w.id]};
 }else{
 groups[key].memberIds.push(w.id);
 w.aliases.forEach(a=>{
-if(!groups[key].aliases.some(x=>normalizeName(x)===normalizeName(a))){
-groups[key].aliases.push(a);
-}
+if(!groups[key].aliases.some(x=>normalizeName(x)===normalizeName(a)))groups[key].aliases.push(a);
 });
 }
 });
 
 let totalWage=0;
-
 Object.values(groups).forEach(w=>{
 let workDates=new Set();
 attendance.forEach(row=>{
@@ -507,14 +447,8 @@ if(matchesWorker(row,w))workDates.add(row.date);
 totalWage+=workDates.size*DAILY_RATE;
 });
 
-let totalAdvance=payments
-.filter(p=>p.type==="Advance")
-.reduce((sum,p)=>sum+p.amount,0);
-
-let totalPayment=payments
-.filter(p=>p.type!=="Advance")
-.reduce((sum,p)=>sum+p.amount,0);
-
+let totalAdvance=payments.filter(p=>p.type==="Advance").reduce((sum,p)=>sum+p.amount,0);
+let totalPayment=payments.filter(p=>p.type!=="Advance").reduce((sum,p)=>sum+p.amount,0);
 let totalGiven=totalAdvance+totalPayment;
 let balance=totalWage-totalGiven;
 
@@ -532,11 +466,9 @@ balanceElement.className=balance>=0?"green":"red";
 document.getElementById("accountModal").addEventListener("click",e=>{
 if(e.target.id==="accountModal")closeAccount();
 });
-
 document.getElementById("workDatesModal").addEventListener("click",e=>{
-  if(e.target.id==="workDatesModal")closeWorkDates();
+if(e.target.id==="workDatesModal")closeWorkDates();
 });
-
 document.getElementById("totalModal").addEventListener("click",e=>{
 if(e.target.id==="totalModal")closeTotalAccount();
 });
