@@ -1,46 +1,997 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>झारकिला लेबर</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#28a745">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>झारकिला लेबर Admin</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#28a745">
+<link rel="icon" href="icon-192.png">
+
 <style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#dcdde1;margin:0;padding:15px;display:flex;justify-content:center;align-items:flex-start;overflow-x:hidden}.page{width:210mm;max-width:100%;min-height:297mm;background:white;padding:12mm;box-shadow:0 0 10px #0003}h3{text-align:center;margin-bottom:10px}h4{margin-bottom:8px}table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13px}td,th{border:1px solid black;padding:6px 3px;text-align:center;word-break:break-word}.head td,.head th{font-weight:bold;background:#eee}#mainTable td:first-child{width:85px;white-space:nowrap;font-size:12px}.noteBox{border:1px solid black;padding:8px;min-height:40px;margin-top:10px}ul{margin:0;padding-left:18px;text-align:left}.workerList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.workerBtn{border:1px solid #28a745;background:#f4fff6;color:#176b2d;padding:11px 8px;border-radius:6px;font-size:14px;font-weight:bold;text-align:left;cursor:pointer}.workerBtn:active{background:#d9f5df}.back{text-align:center;margin-top:15px}.back a{color:#176b2d}.modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;padding:12px;overflow-y:auto}.modalBox{background:white;max-width:500px;width:100%;margin:25px auto;padding:15px;border-radius:8px}.close{float:right;border:0;background:#dc3545;color:white;padding:7px 12px;border-radius:5px}.summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}.summary div{background:#f1f3f5;padding:10px;border-radius:5px;text-align:center}.summary strong{display:block;font-size:18px;margin-top:5px}.accountTable{font-size:12px;margin-top:10px}.accountTable th{background:#eee}.green{color:green}.red{color:#dc3545}.empty{text-align:center;color:#777;padding:12px}.daysBtn{border:0;background:transparent;color:#176b2d;font-size:18px;font-weight:bold;text-decoration:underline;cursor:pointer;padding:2px 5px;border-radius:4px}.workDateTable{margin-top:12px}.workDateTable th{background:#eee}.workDateTable td{font-size:14px;padding:9px}.totalBtn{width:100%;margin-top:20px;padding:14px;border:0;border-radius:7px;background:#176b2d;color:white;font-size:17px;font-weight:bold;cursor:pointer}@media(max-width:800px){body{display:block;padding:8px}.page{width:100%;min-height:auto;padding:10px;box-shadow:none}table{font-size:11px}td,th{padding:5px 2px}.workerList{grid-template-columns:1fr 1fr}}@media print{@page{size:A4;margin:8mm}body{background:white;padding:0;display:block}.page{width:100%;min-height:auto;padding:0;box-shadow:none}.back,.modal,.totalBtn{display:none!important}}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#dcdde1;padding:10px;margin:0}
+.box{width:210mm;max-width:100%;min-height:297mm;margin:auto;background:white;padding:12mm;box-shadow:0 0 10px #aaa}
+h2,h3{text-align:center}
+input,button,textarea,select{width:100%;padding:10px;margin:4px 0;font-size:14px}
+button{background:#28a745;color:white;border:0;border-radius:5px;cursor:pointer}
+.redBtn{background:#dc3545}
+.blueBtn{background:#007bff}
+.grayBtn{background:#6c757d}
+.smallBtn{width:auto;padding:6px 9px;font-size:12px;margin:2px}
+.dateWrap{position:relative}
+.datePicker{position:absolute;top:4px;left:0;height:38px;opacity:0;z-index:2}
+.tableWrap{width:100%;overflow-x:auto;margin-top:10px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font-size:12px}
+td,th{border:1px solid #222;padding:5px 3px;word-break:break-word}
+th{background:#eee}
+.actionBtn{width:25px;height:23px;padding:0;margin:1px;font-size:11px}
+.noteTable{table-layout:fixed}
+.noteTable th:first-child,.noteTable td:first-child{width:calc(100% - 60px);text-align:left}
+.noteTable th:last-child,.noteTable td:last-child{width:60px}
+.section{border:1px solid #ddd;border-radius:9px;padding:12px;margin-top:18px}
+.section h3{margin-top:2px}
+.worker{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:1px solid #ddd;border-radius:7px;margin:6px 0;flex-wrap:wrap}
+.workerName{font-weight:bold;flex:1;text-align:left}
+.worker button{width:auto;padding:8px;font-size:12px}
+.accountSummary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.summaryCard{background:#f1f5f9;padding:12px;border-radius:8px}
+.summaryCard small{color:#555}
+.summaryCard strong{display:block;font-size:20px;margin-top:5px}
+.green{color:#16833b}
+.red{color:#dc3545}
+.popup{display:none;position:fixed;inset:0;background:#0008;justify-content:center;align-items:center;z-index:999;padding:10px}
+.popup-box{background:white;padding:15px;border-radius:10px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto}
+.popup-box h3{margin-top:5px}
+.popupActions{display:flex;gap:7px}
+.popupActions button{flex:1}
+.paymentRow{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #ddd;padding:9px 2px;font-size:13px}
+.paymentRow div:first-child{flex:1}
+.muted{color:#666;font-size:12px}
+.accountTitle{text-align:center;font-size:20px;font-weight:bold}
+.accountTop{position:relative;padding:5px 40px 5px}
+.accountClose{position:absolute;right:0;top:0;width:35px;height:35px;padding:0;margin:0;font-size:22px;background:#dc3545;border-radius:50%}
+.hiddenWorker{opacity:.65;background:#f4f4f4}
+
+.paymentDeleteBox{
+display:none;
+background:#fff3f3;
+border:1px solid #dc3545;
+padding:12px;
+border-radius:8px;
+margin-top:10px;
+}
+.paymentDeleteBox p{
+margin:0 0 8px;
+font-weight:bold;
+text-align:center;
+}
+.paymentDeleteActions{
+display:flex;
+gap:8px;
+}
+.paymentDeleteActions button{
+flex:1;
+}
+
+/* COMMON EDIT / DELETE MODE BAR */
+.deleteModeBar{
+display:flex;
+align-items:center;
+justify-content:space-between;
+background:#fff3cd;
+border:1px solid #ffeeba;
+padding:8px 12px;
+border-radius:8px;
+margin:8px 0 12px 0;
+font-size:14px;
+font-weight:bold;
+color:#856404;
+}
+
+.deleteModeBar.unlocked{
+background:#f8d7da;
+border-color:#f5c6cb;
+color:#721c24;
+}
+
+.deleteModeLabel{
+display:flex;
+align-items:center;
+gap:8px;
+cursor:pointer;
+margin:0;
+}
+
+.deleteModeLabel input[type="checkbox"]{
+width:18px;
+height:18px;
+margin:0;
+cursor:pointer;
+}
+
+.actionBtnLocked{
+opacity:0.45;
+}
+
+#toastMsg{
+position:fixed;
+bottom:25px;
+left:50%;
+transform:translateX(-50%);
+background:#222;
+color:white;
+padding:12px 20px;
+border-radius:10px;
+font-size:14px;
+z-index:99999;
+display:none;
+box-shadow:0 3px 12px #0004;
+text-align:center;
+max-width:90%;
+}
+
+@media(max-width:700px){
+body{padding:5px}
+.box{width:100%;padding:10px;box-shadow:none}
+table{font-size:10px}
+td,th{padding:4px 2px}
+.workerName{min-width:100px}
+}
+
+@media print{
+@page{size:A4;margin:8mm}
+body{background:white;padding:0}
+.box{width:100%;padding:0;box-shadow:none}
+h3,input,textarea,button,.popup,.datePicker,.noPrint,.deleteModeBar{display:none!important}
+.tableWrap{overflow:visible}
+table{font-size:11px}
+th:last-child,td:last-child{display:none}
+}
 </style>
 </head>
-<body><div class="page">
+
+<body>
+<div class="box">
+<h2>👷 झारकिला लेबर</h2>
+
+<!-- COMMON EDIT / DELETE MODE -->
+<div class="deleteModeBar" id="deleteModeBar">
+  <label class="deleteModeLabel">
+    <input type="checkbox" id="commonDeleteCheck">
+    <span>Common Edit / Delete Mode</span>
+  </label>
+  <span id="deleteModeStatus">🔒 OFF</span>
+</div>
+
+<div class="dateWrap">
+<input id="date" placeholder="दिनांक" readonly>
+<input id="datePicker" class="datePicker" type="date">
+</div>
+
+<input id="n1" placeholder="नाम 1">
+<input id="n2" placeholder="नाम 2">
+<input id="n3" placeholder="नाम 3">
+<input id="n4" placeholder="नाम 4">
+<input id="n5" placeholder="नाम 5">
+<input id="n6" placeholder="नाम 6">
+
+<textarea id="noteInput" placeholder="नोट"></textarea>
+
+<button id="saveBtn" onclick="saveData()">💾 Save</button>
+<button onclick="printData()">🖨️ Print</button>
+
+<div class="tableWrap">
+<table>
+<thead>
+<tr>
+<th>दिनांक</th>
+<th>1</th><th>2</th><th>3</th>
+<th>4</th><th>5</th><th>6</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="tbody"></tbody>
+</table>
+</div>
+
+<h3>📝 Notes Table</h3>
+<div class="tableWrap">
+<table class="noteTable">
+<thead><tr><th>नोट</th><th>Action</th></tr></thead>
+<tbody id="noteBody"></tbody>
+</table>
+</div>
+
+<div class="section">
 <h3>👷 झारकिला लेबर</h3>
-<table id="mainTable"><tr class="head"><td>तारीख</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr></table>
-<h4>Note</h4><div class="noteBox"><ul id="noteList"></ul></div>
-<h4>👷 झारकिला हिसाब</h4><div id="workerList" class="workerList"><div class="empty">लेबर लोड हो रहे हैं...</div></div>
-<button class="totalBtn" onclick="openTotalAccount()">📊 Total</button><div class="back"><a href="index.html">⬅ वापस जाए</a></div></div>
-<div class="modal" id="accountModal"><div class="modalBox"><button class="close" onclick="closeAccount()">बंद करें ✕</button><h3 id="accountName">लेबर खाता</h3>
-<div class="summary"><div>कुल काम<strong><button type="button" class="daysBtn" id="totalDays" onclick="openWorkDates()">0 दिन</button></strong></div><div>कुल मजदूरी<strong id="totalWage">₹0</strong></div><div>Advance<strong id="totalAdvance" class="green">₹0</strong></div><div>अब तक कितना दिए<strong id="totalPayment" class="green">₹0</strong></div><div>कितना दिए<strong id="totalGiven" class="green">₹0</strong></div><div>इतना देना है।<strong id="balance" class="red">₹0</strong></div></div>
-<h4>📒 भुगतान / एडवांस हिसाब</h4><table class="accountTable"><thead><tr><th>तारीख</th><th>विवरण</th><th>रकम</th></tr></thead><tbody id="paymentList"></tbody></table><div id="paymentEmpty" class="empty" style="display:none">अभी कोई भुगतान या एडवांस नहीं है।</div></div></div>
-<div class="modal" id="workDatesModal"><div class="modalBox"><button class="close" onclick="closeWorkDates()">बंद करें ✕</button><h3 id="workDatesTitle">📅 काम की तारीखें</h3><table class="workDateTable"><thead><tr><th>काम की तारीख</th></tr></thead><tbody id="workDatesList"></tbody></table><div id="workDatesEmpty" class="empty" style="display:none">काम की तारीख उपलब्ध नहीं है।</div></div></div>
-<div class="modal" id="totalModal"><div class="modalBox"><button class="close" onclick="closeTotalAccount()">बंद करें ✕</button><h3>📊 टोटल पैसा</h3><div class="summary"><div>कुल पैसा<strong id="allWage">₹0</strong></div><div>कुल Advance<strong id="allAdvance" class="green">₹0</strong></div><div>कितना पैसा दिए है।<strong id="allPayment" class="green">₹0</strong></div><div>टोटल कितना दे चुके है।<strong id="allGiven" class="green">₹0</strong></div><div style="grid-column:1/-1">अभी इतना देना है।<strong id="allBalance" class="red">₹0</strong></div></div></div></div>
+<input id="newWorkerName" placeholder="नया मजदूर का नाम लिखें">
+<button onclick="addWorker()">➕ नया मजदूर जोड़ें</button>
+<div id="workerList"><p class="muted">नाम लोड हो रहे हैं...</p></div>
+</div>
+</div>
+
+<!-- COMMON PASSWORD POPUP -->
+<div class="popup" id="passPopup" style="z-index:2000;">
+<div class="popup-box" style="max-width:380px; text-align:center;">
+<h3>🔐 Security Password</h3>
+<p style="font-size:14px; color:#444;">Edit / Delete चालू करने के लिए पासवर्ड डालें:</p>
+<input type="password" id="deletePassInput" placeholder="पासवर्ड डालें" autocomplete="off">
+<p id="passErrorMsg" style="color:#dc3545; font-size:13px; display:none; margin:6px 0;"></p>
+<div class="popupActions">
+<button class="blueBtn" id="verifyPassBtn" onclick="verifyDeletePassword()">Unlock</button>
+<button class="redBtn" onclick="closePassPopup()">Cancel</button>
+</div>
+</div>
+</div>
+
+<!-- EDIT DAILY DATA -->
+<div class="popup" id="editPopup">
+<div class="popup-box">
+<h3>डेटा Edit करें</h3>
+<div class="dateWrap">
+<input id="e_date" placeholder="दिनांक" readonly>
+<input id="e_datePicker" class="datePicker" type="date">
+</div>
+<input id="e1" placeholder="नाम 1">
+<input id="e2" placeholder="नाम 2">
+<input id="e3" placeholder="नाम 3">
+<input id="e4" placeholder="नाम 4">
+<input id="e5" placeholder="नाम 5">
+<input id="e6" placeholder="नाम 6">
+<button onclick="updateData()">Update</button>
+<button class="redBtn" onclick="closePopup()">Cancel</button>
+</div>
+</div>
+
+<!-- EDIT NOTE -->
+<div class="popup" id="notePopup">
+<div class="popup-box">
+<h3>Edit Note</h3>
+<textarea id="editNote"></textarea>
+<button onclick="updateNote()">Update</button>
+<button class="redBtn" onclick="closeNotePopup()">Cancel</button>
+</div>
+</div>
+
+<!-- DELETE DAILY DATA / NOTE -->
+<div class="popup" id="deletePopup">
+<div class="popup-box">
+<h3>Delete करना है?</h3>
+<p id="deleteMessage">क्या आप इस डेटा को Delete करना चाहते हैं?</p>
+<button class="redBtn" onclick="confirmDelete()">🗑️ Delete</button>
+<button class="blueBtn" onclick="closeDeletePopup()">Cancel</button>
+</div>
+</div>
+
+<!-- LABOUR ACCOUNT -->
+<div class="popup" id="accountPopup">
+<div class="popup-box">
+<div class="accountTop">
+<button class="accountClose" onclick="closeAccount()">✕</button>
+<div class="accountTitle" id="accountName">लेबर का हिसाब</div>
+</div>
+
+<p class="muted" style="text-align:center">दर ₹350</p>
+
+<div class="accountSummary">
+<div class="summaryCard">
+<small>कुल काम</small>
+<strong id="totalDays">0 दिन</strong>
+</div>
+<div class="summaryCard">
+<small>कुल मजदूरी</small>
+<strong id="totalWage">₹0</strong>
+</div>
+<div class="summaryCard">
+<small>कुल Advance</small>
+<strong id="totalAdvance">₹0</strong>
+</div>
+<div class="summaryCard">
+<small>अब तक कितना दिए</small>
+<strong id="totalPayment">₹0</strong>
+</div>
+<div class="summaryCard">
+<small>कितना दिए</small>
+<strong id="totalGiven">₹0</strong>
+</div>
+<div class="summaryCard">
+<small>इतना देना है।</small>
+<strong id="balance">₹0</strong>
+</div>
+</div>
+
+<div class="section">
+<h3>💰 पैसा जोड़ें</h3>
+<input id="payDate" type="date">
+<select id="payType">
+<option value="Advance">Advance</option>
+<option value="Payment" selected>भुगतान</option>
+</select>
+<input id="payAmount" type="number" min="1" placeholder="रकम रुपये में">
+<input id="payNote" placeholder="विवरण (वैकल्पिक)">
+<button onclick="addPayment()">💾 पैसा Save करें</button>
+</div>
+
+<div class="section">
+<h3>📜 काम के दिनों का रिकॉर्ड</h3>
+<div id="attendanceHistory"></div>
+</div>
+
+<div class="section">
+<h3>💵 Advance और भुगतान का रिकॉर्ड</h3>
+<div id="paymentHistory"></div>
+
+<div id="paymentDeleteBox" class="paymentDeleteBox">
+<p>क्या यह पैसा Delete करना है?</p>
+<div class="paymentDeleteActions">
+<button class="redBtn" onclick="confirmPaymentDelete()">🗑️ Delete</button>
+<button class="grayBtn" onclick="cancelPaymentDelete()">Cancel</button>
+</div>
+</div>
+</div>
+
+<div class="popupActions noPrint">
+<button class="redBtn" onclick="closeAccount()">बंद करें</button>
+</div>
+</div>
+</div>
+
+<div id="toastMsg"></div>
+
 <script type="module">
-import {db} from "./firebase.js";
-import {collection,onSnapshot} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
-const DAILY_RATE=350;let attendance=[],workers=[],payments=[],selectedWorker=null,selectedWorkDates=[];
+import {
+db,collection,addDoc,onSnapshot,deleteDoc,doc,updateDoc,getDoc
+} from "./firebase.js";
+
+const DAILY_RATE=350;
 const $=id=>document.getElementById(id);
-function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);}
-function sortDate(d){let p=String(d||"").split("-");if(p.length!==3)return 0;let yy=p[2].length===2?"20"+p[2]:p[2];return Number(yy+p[1].padStart(2,"0")+p[0].padStart(2,"0"));}
-function money(n){return "₹"+Number(n||0).toLocaleString("en-IN");}
-function rowHasWorker(row,id){return ["n1Id","n2Id","n3Id","n4Id","n5Id","n6Id"].some(k=>row[k]===id);}
-onSnapshot(collection(db,"jharkila"),snap=>{attendance=[];snap.forEach(d=>{let x=d.data();attendance.push({id:d.id,date:x.date||"",n1:x.n1||"",n2:x.n2||"",n3:x.n3||"",n4:x.n4||"",n5:x.n5||"",n6:x.n6||"",n1Id:x.n1Id||"",n2Id:x.n2Id||"",n3Id:x.n3Id||"",n4Id:x.n4Id||"",n5Id:x.n5Id||"",n6Id:x.n6Id||""});});attendance.sort((a,b)=>sortDate(a.date)-sortDate(b.date));renderMainTable();renderWorkers();if(selectedWorker)showAccount(selectedWorker.id);if($("totalModal").style.display==="block")renderTotalAccount();});
-onSnapshot(collection(db,"jharkila_note"),snap=>{let html="";snap.forEach(d=>{let n=d.data();if(n.text)html+=`<li>${safe(n.text)}</li>`;});$("noteList").innerHTML=html;});
-onSnapshot(collection(db,"jharkila_workers"),snap=>{workers=[];snap.forEach(d=>{let x=d.data();workers.push({id:d.id,name:x.name||"",active:x.active!==false,hidden:x.hidden===true});});workers.sort((a,b)=>a.name.localeCompare(b.name,"hi"));renderWorkers();if(selectedWorker)showAccount(selectedWorker.id);if($("totalModal").style.display==="block")renderTotalAccount();});
-onSnapshot(collection(db,"jharkila_payments"),snap=>{payments=[];snap.forEach(d=>{let x=d.data();payments.push({id:d.id,workerId:x.workerId||"",workerName:x.workerName||"",date:x.date||"",type:x.type||"Payment",amount:Number(x.amount)||0,note:x.note||"",time:x.time||0});});payments.sort((a,b)=>sortDate(a.date)-sortDate(b.date)||Number(a.time)-Number(b.time));if(selectedWorker)showAccount(selectedWorker.id);if($("totalModal").style.display==="block")renderTotalAccount();});
-function renderMainTable(){let html='<tr class="head"><td>तारीख</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>';attendance.forEach(x=>{html+=`<tr><td>${safe(x.date)}</td><td>${safe(x.n1)}</td><td>${safe(x.n2)}</td><td>${safe(x.n3)}</td><td>${safe(x.n4)}</td><td>${safe(x.n5)}</td><td>${safe(x.n6)}</td></tr>`;});$("mainTable").innerHTML=html;}
-function renderWorkers(){let visible=workers.filter(w=>w.active&&!w.hidden&&attendance.some(r=>rowHasWorker(r,w.id)));$("workerList").innerHTML=visible.map(w=>`<button class="workerBtn" onclick="openAccount('${w.id}')">👤 ${safe(w.name)}</button>`).join("")||'<div class="empty">अभी कोई लेबर नहीं है।</div>';}
-window.openAccount=id=>{selectedWorker=workers.find(w=>w.id===id);if(!selectedWorker)return;$("accountModal").style.display="block";showAccount(id);};
-window.closeAccount=()=>{$("accountModal").style.display="none";selectedWorker=null;};
-function showAccount(id){let w=workers.find(x=>x.id===id);if(!w)return;selectedWorker=w;let dates=new Set();attendance.forEach(r=>{if(rowHasWorker(r,id)&&r.date)dates.add(r.date);});selectedWorkDates=[...dates].sort((a,b)=>sortDate(a)-sortDate(b));let days=selectedWorkDates.length,wage=days*DAILY_RATE,wp=payments.filter(p=>p.workerId===id);let advance=wp.filter(p=>p.type==="Advance").reduce((s,p)=>s+p.amount,0),paid=wp.filter(p=>p.type!=="Advance").reduce((s,p)=>s+p.amount,0),given=advance+paid,balance=wage-given;
-$("accountName").textContent="👤 "+w.name+" का हिसाब";$("totalDays").textContent=days+" दिन";$("totalWage").textContent=money(wage);$("totalAdvance").textContent=money(advance);$("totalPayment").textContent=money(paid);$("totalGiven").textContent=money(given);let be=$("balance");be.textContent=balance>=0?money(balance):money(Math.abs(balance))+" जमा";be.className=balance>=0?"green":"red";
-let html="";wp.forEach(p=>{html+=`<tr><td>${safe(p.date)}</td><td>${safe(p.type==="Advance"?"Advance":"भुगतान")}${p.note?"<br>"+safe(p.note):""}</td><td>${money(p.amount)}</td></tr>`;});$("paymentList").innerHTML=html;$("paymentEmpty").style.display=wp.length?"none":"block";}
-function formatHindiDate(v){let p=String(v||"").split("-");if(p.length!==3)return String(v||"");let m=Number(p[1]),y=p[2].length===2?"20"+p[2]:p[2],months=["जनवरी","फरवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];return m>=1&&m<=12?`${p[0].padStart(2,"0")} ${months[m-1]} ${y}`:String(v||"");}
-window.openWorkDates=()=>{if(!selectedWorker)return;$("workDatesTitle").textContent="📅 "+selectedWorker.name+" — काम की तारीखें";$("workDatesList").innerHTML=selectedWorkDates.map(d=>`<tr><td>${safe(formatHindiDate(d))}</td></tr>`).join("");$("workDatesEmpty").style.display=selectedWorkDates.length?"none":"block";$("workDatesModal").style.display="block";};window.closeWorkDates=()=>$("workDatesModal").style.display="none";
-window.openTotalAccount=()=>{$("totalModal").style.display="block";renderTotalAccount();};window.closeTotalAccount=()=>$("totalModal").style.display="none";
-function renderTotalAccount(){let active=workers.filter(w=>w.active&&!w.hidden&&attendance.some(r=>rowHasWorker(r,w.id)));let totalWage=0,ids=new Set();active.forEach(w=>{let dates=new Set();attendance.forEach(r=>{if(rowHasWorker(r,w.id)&&r.date)dates.add(r.date);});totalWage+=dates.size*DAILY_RATE;ids.add(w.id);});let pp=payments.filter(p=>ids.has(p.workerId)),adv=pp.filter(p=>p.type==="Advance").reduce((s,p)=>s+p.amount,0),paid=pp.filter(p=>p.type!=="Advance").reduce((s,p)=>s+p.amount,0),given=adv+paid,balance=totalWage-given;$("allWage").textContent=money(totalWage);$("allAdvance").textContent=money(adv);$("allPayment").textContent=money(paid);$("allGiven").textContent=money(given);let b=$("allBalance");b.textContent=balance>=0?money(balance):money(Math.abs(balance))+" जमा";b.className=balance>=0?"green":"red";}
-["accountModal","workDatesModal","totalModal"].forEach(id=>$(id).addEventListener("click",e=>{if(e.target.id===id){if(id==="accountModal")closeAccount();else if(id==="workDatesModal")closeWorkDates();else closeTotalAccount();}}));
-</script><script src="pwa.js"></script></body></html>
+
+let editId=null,noteEditId=null,deleteId=null,deleteType="",editOriginalData=null;
+let paymentDeleteId=null;
+let workers=[],attendanceData=[],payments=[],selectedWorker=null;
+let workersLoaded=false,attendanceLoaded=false,legacyMigrationRunning=false;
+let accountHistoryActive=false,ignoreNextPopstate=false;
+
+let isActionUnlocked=false;
+let pendingAction=null;
+
+/* =====================================================
+   COMMON EDIT / DELETE MODE LOGIC
+===================================================== */
+function updateSecurityUI(){
+const bar=$("deleteModeBar");
+const status=$("deleteModeStatus");
+const chk=$("commonDeleteCheck");
+
+chk.checked=isActionUnlocked;
+
+if(isActionUnlocked){
+bar.classList.add("unlocked");
+status.textContent="🔓 ON";
+}else{
+bar.classList.remove("unlocked");
+status.textContent="🔒 OFF";
+}
+
+document.querySelectorAll(".secActionBtn").forEach(btn=>{
+if(isActionUnlocked){
+btn.classList.remove("actionBtnLocked");
+}else{
+btn.classList.add("actionBtnLocked");
+}
+});
+}
+
+function openPasswordPrompt(actionObj=null){
+pendingAction=actionObj;
+$("deletePassInput").value="";
+$("passErrorMsg").style.display="none";
+$("passPopup").style.display="flex";
+setTimeout(()=>$("deletePassInput").focus(),100);
+}
+
+$("commonDeleteCheck").addEventListener("change",function(){
+if(this.checked){
+this.checked=false;
+openPasswordPrompt(null);
+}else{
+isActionUnlocked=false;
+pendingAction=null;
+updateSecurityUI();
+}
+});
+
+$("deletePassInput").addEventListener("keypress",function(e){
+if(e.key==="Enter"){
+verifyDeletePassword();
+}
+});
+
+window.verifyDeletePassword=async function(){
+const entered=$("deletePassInput").value.trim();
+const errEl=$("passErrorMsg");
+const btn=$("verifyPassBtn");
+
+if(!entered){
+errEl.textContent="कृपया पासवर्ड डालें।";
+errEl.style.display="block";
+return;
+}
+
+btn.disabled=true;
+btn.textContent="जाँच हो रही है...";
+
+try{
+const snap=await getDoc(doc(db,"security","config"));
+const savedPass=snap.exists()?String(snap.data().deletePassword||""):"";
+
+if(!savedPass){
+errEl.textContent="अभी कोई Password सेट नहीं है। पहले Dashboard → Password से पासवर्ड सेट करें।";
+errEl.style.display="block";
+}else if(entered===savedPass){
+isActionUnlocked=true;
+$("passPopup").style.display="none";
+updateSecurityUI();
+
+if(pendingAction){
+const act=pendingAction;
+pendingAction=null;
+if(act.kind==="main_or_note"){
+openDeletePopup(act.id,act.type);
+}else if(act.kind==="payment"){
+deletePayment(act.id);
+}else if(act.kind==="editMain"){
+editData(act.id);
+}else if(act.kind==="editNote"){
+editNoteData(act.id);
+}
+}
+}else{
+errEl.textContent="❌ गलत पासवर्ड!";
+errEl.style.display="block";
+}
+}catch(err){
+console.error(err);
+errEl.textContent="त्रुटि हुई: इंटरनेट या Firebase जाँचें।";
+errEl.style.display="block";
+}finally{
+btn.disabled=false;
+btn.textContent="Unlock";
+}
+};
+
+window.closePassPopup=function(){
+$("passPopup").style.display="none";
+pendingAction=null;
+isActionUnlocked=false;
+updateSecurityUI();
+};
+
+window.addEventListener("beforeunload",()=>{
+isActionUnlocked=false;
+});
+
+window.addEventListener("pagehide",()=>{
+isActionUnlocked=false;
+updateSecurityUI();
+});
+
+history.pushState({adminPage:true},"",location.href);
+
+window.addEventListener("popstate",()=>{
+if(ignoreNextPopstate){ignoreNextPopstate=false;return;}
+if(accountHistoryActive){
+accountHistoryActive=false;
+$("accountPopup").style.display="none";
+selectedWorker=null;
+history.pushState({adminPage:true},"",location.href);
+return;
+}
+localStorage.removeItem("login");
+location.replace("index.html");
+});
+
+function showToast(message){
+const box=$("toastMsg");
+box.textContent=message;
+box.style.display="block";
+clearTimeout(window.toastTimer);
+window.toastTimer=setTimeout(()=>{
+box.style.display="none";
+},2500);
+}
+
+function isoToDDMMYYYY(iso){
+if(!iso)return "";
+let p=iso.split("-");
+return p[2]+"-"+p[1]+"-"+p[0];
+}
+function ddmmyyyyToISO(value){
+if(!value)return "";
+let p=value.split("-");
+if(p.length!==3)return "";
+return p[2]+"-"+p[1].padStart(2,"0")+"-"+p[0].padStart(2,"0");
+}
+function dateSort(value){
+let p=(value||"").split("-");
+if(p.length!==3)return 0;
+let yy=p[2].length===2?"20"+p[2]:p[2];
+return Number(yy+p[1].padStart(2,"0")+p[0].padStart(2,"0"));
+}
+function todayISO(){
+let d=new Date(),offset=d.getTimezoneOffset();
+return new Date(d.getTime()-offset*60000).toISOString().slice(0,10);
+}
+$("datePicker").addEventListener("change",function(){
+$("date").value=isoToDDMMYYYY(this.value);
+});
+$("e_datePicker").addEventListener("change",function(){
+$("e_date").value=isoToDDMMYYYY(this.value);
+});
+$("payDate").value=todayISO();
+
+function safe(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[c]);
+}
+function normalizeName(value){
+return String(value||"").trim().replace(/\s+/g," ").toLocaleLowerCase("hi");
+}
+function money(value){
+return "₹"+Number(value||0).toLocaleString("en-IN");
+}
+function buttonText(btn,text,old){
+btn.innerText=text;
+setTimeout(()=>btn.innerText=old,1500);
+}
+
+/* WORKER LOOKUP / CREATE */
+async function getOrCreateWorkerId(name){
+ const clean=String(name||"").trim();
+ if(!clean)return "";
+ const key=normalizeName(clean);
+ const matches=workers.filter(w=>w.active!==false && normalizeName(w.name)===key);
+ if(matches.length===1)return matches[0].id;
+ if(matches.length>1){
+   throw new Error("इस नाम के एक से अधिक चालू मजदूर हैं। कृपया मजदूर का अलग नाम लिखें या पुराने खाते को बंद करें।");
+ }
+ // बंद/पुराने मजदूर का ID दोबारा इस्तेमाल नहीं होगा; नया नाम नया Firestore ID पाएगा।
+ const createdAt=Date.now();
+ const ref=await addDoc(collection(db,"jharkila_workers"),{
+   name:clean,aliases:[],active:true,hidden:false,createdAt
+ });
+ workers.push({id:ref.id,name:clean,aliases:[],active:true,hidden:false,createdAt});
+ return ref.id;
+}
+
+window.addWorker=async()=>{
+ const name=$("newWorkerName").value.trim();
+ if(!name){showToast("मजदूर का नाम लिखें");return;}
+ if(workers.some(w=>w.active!==false && normalizeName(w.name)===normalizeName(name))){
+   showToast("यह नाम पहले से चालू है। उसी मजदूर का हिसाब खोलें।");return;
+ }
+ try{
+   const createdAt=Date.now();
+   const ref=await addDoc(collection(db,"jharkila_workers"),{
+     name,aliases:[],active:true,hidden:false,createdAt
+   });
+   workers.push({id:ref.id,name,aliases:[],active:true,hidden:false,createdAt});
+   $("newWorkerName").value="";
+   showToast("नया मजदूर जोड़ दिया गया ✓");
+   renderWorkers();
+ }catch(e){showToast("मजदूर नहीं जुड़ा: "+e.message);}
+};
+
+/* DAILY SAVE: attendance is linked with permanent worker IDs */
+window.saveData=async()=>{
+ try{
+  let note=$("noteInput").value.trim(),date=$("date").value;
+  if(!date&&!note){showToast("दिनांक या नोट डालें");return;}
+  if(date){
+   const names=["n1","n2","n3","n4","n5","n6"];
+   const ids={};
+   for(const key of names)ids[key+"Id"]=await getOrCreateWorkerId($(key).value.trim());
+   await addDoc(collection(db,"jharkila"),{
+    date,n1:$("n1").value.trim(),n2:$("n2").value.trim(),
+    n3:$("n3").value.trim(),n4:$("n4").value.trim(),
+    n5:$("n5").value.trim(),n6:$("n6").value.trim(),...ids,time:Date.now()
+   });
+  }
+  if(note)await addDoc(collection(db,"jharkila_note"),{text:note,time:Date.now()});
+  $("date").value="";$("datePicker").value="";
+  ["n1","n2","n3","n4","n5","n6","noteInput"].forEach(id=>$(id).value="");
+  buttonText($("saveBtn"),"✅ Saved","💾 Save");showToast("डेटा Save हो गया ✓");
+ }catch(e){showToast("Save नहीं हुआ: "+e.message);}
+};
+
+/* ONE MASTER RECORD = ONE WORKER. Never merge workers by name. */
+function getWorkerGroup(worker){return {...worker,memberIds:[worker.id]};}
+
+/* Safely migrate old attendance only when exactly one worker matches that name.
+   Ambiguous same-name history is deliberately left untouched. */
+async function migrateLegacyAttendance(){
+ if(legacyMigrationRunning||!workersLoaded||!attendanceLoaded)return;
+ legacyMigrationRunning=true;
+ try{
+  for(const row of attendanceData){
+   const patch={};
+   for(const key of ["n1","n2","n3","n4","n5","n6"]){
+    if(row[key+"Id"] || !normalizeName(row[key]))continue;
+    const keyName=normalizeName(row[key]);
+    const matches=workers.filter(w=>Number(w.createdAt||0)>0 && Number(row.time||0)>0 && Number(w.createdAt||0)<=Number(row.time||0) && (normalizeName(w.name)===keyName || (w.aliases||[]).some(a=>normalizeName(a)===keyName)));
+    if(matches.length===1)patch[key+"Id"]=matches[0].id;
+   }
+   if(Object.keys(patch).length){
+    await updateDoc(doc(db,"jharkila",row.id),patch);
+    Object.assign(row,patch);
+   }
+  }
+ }catch(e){console.log("Legacy attendance migration:",e.message);}
+ finally{legacyMigrationRunning=false;}
+}
+
+/* DAILY DATA SNAPSHOT */
+onSnapshot(collection(db,"jharkila"),snap=>{
+attendanceData=[];
+snap.forEach(d=>{
+let x=d.data();
+attendanceData.push({
+id:d.id,date:x.date||"",n1:x.n1||"",n2:x.n2||"",
+n3:x.n3||"",n4:x.n4||"",n5:x.n5||"",n6:x.n6||"",
+ n1Id:x.n1Id||"",n2Id:x.n2Id||"",n3Id:x.n3Id||"",n4Id:x.n4Id||"",n5Id:x.n5Id||"",n6Id:x.n6Id||"",time:x.time||0
+});
+});
+attendanceLoaded=true;
+attendanceData.sort((a,b)=>{
+let x=dateSort(a.date),y=dateSort(b.date);
+return x===y?a.time-b.time:x-y;
+});
+const lockClass=isActionUnlocked?"":"actionBtnLocked";
+$("tbody").innerHTML=attendanceData.map(x=>`
+<tr>
+<td>${safe(x.date)}</td><td>${safe(x.n1)}</td><td>${safe(x.n2)}</td>
+<td>${safe(x.n3)}</td><td>${safe(x.n4)}</td><td>${safe(x.n5)}</td>
+<td>${safe(x.n6)}</td>
+<td>
+<button class="actionBtn secActionBtn ${lockClass}" onclick="editData('${x.id}')">✏️</button>
+<button class="actionBtn redBtn secActionBtn ${lockClass}" onclick="openDeletePopup('${x.id}','main')">🗑️</button>
+</td></tr>`).join("");
+migrateLegacyAttendance();
+renderWorkers();
+if(selectedWorker){
+let updated=workers.find(w=>w.id===selectedWorker.id);
+if(updated){
+selectedWorker=getWorkerGroup(updated);
+if(getWorkerDates(selectedWorker).length>0)renderAccount();
+else closeAccount();
+}else closeAccount();
+}
+});
+
+/* NOTES */
+onSnapshot(collection(db,"jharkila_note"),snap=>{
+let arr=[];
+snap.forEach(d=>arr.push({id:d.id,text:d.data().text||"",time:d.data().time||0}));
+arr.sort((a,b)=>a.time-b.time);
+const lockClass=isActionUnlocked?"":"actionBtnLocked";
+$("noteBody").innerHTML=arr.map(n=>`
+<tr><td>${safe(n.text)}</td><td>
+<button class="actionBtn secActionBtn ${lockClass}" onclick="editNoteData('${n.id}')">✏️</button>
+<button class="actionBtn redBtn secActionBtn ${lockClass}" onclick="openDeletePopup('${n.id}','note')">🗑️</button>
+</td></tr>`).join("");
+});
+
+/* WORKER SNAPSHOT */
+onSnapshot(collection(db,"jharkila_workers"),snap=>{
+workers=[];
+snap.forEach(d=>{
+let x=d.data();
+workers.push({
+id:d.id,name:x.name||"",aliases:Array.isArray(x.aliases)?x.aliases:[],
+active:x.active!==false,hidden:x.hidden===true,createdAt:x.createdAt||0
+});
+});
+workersLoaded=true;
+workers.sort((a,b)=>a.name.localeCompare(b.name,"hi"));
+renderWorkers();
+migrateLegacyAttendance();
+if(selectedWorker){
+let updated=workers.find(w=>w.id===selectedWorker.id);
+if(updated){selectedWorker=getWorkerGroup(updated);renderAccount();}
+else closeAccount();
+}
+});
+
+/* CHECK WORKER IN TABLE BY ID ONLY */
+function workerIsInTable(worker){
+ return attendanceData.some(row=>["n1Id","n2Id","n3Id","n4Id","n5Id","n6Id"].some(key=>row[key]===worker.id));
+}
+
+/* RENDER WORKER LIST: keep duplicate names as separate accounts */
+function renderWorkers(){
+ const list=$("workerList");
+ const visible=workers.filter(w=>workerIsInTable(w) || w.active===false);
+ if(!visible.length){list.innerHTML='<p class="muted">अभी कोई मजदूर नहीं है। ऊपर से नया मजदूर जोड़ें।</p>';return;}
+ list.innerHTML=visible.map(w=>`
+ <div class="worker ${w.hidden||w.active===false?"hiddenWorker":""}">
+  <div class="workerName">${safe(w.name)} ${w.active===false?'<span class="muted">(बंद)</span>':w.hidden?'<span class="muted">(Hidden)</span>':""}<div class="muted">ID: ${safe(w.id)}</div></div>
+  <button ${w.active===false?'disabled':''} onclick="openAccount('${w.id}')">📒 हिसाब</button>
+  <button class="smallBtn ${w.active===false?'blueBtn':'redBtn'}" onclick="toggleWorkerVisibility('${w.id}')">${w.active===false?'फिर चालू करें':'पुराना खाता बंद करें'}</button>
+ </div>`).join("");
+}
+
+/* DEACTIVATE / REACTIVATE. Do not delete the master document. */
+window.toggleWorkerVisibility=async id=>{
+ const w=workers.find(x=>x.id===id);if(!w)return;
+ const next=w.active===false;
+ try{
+  await updateDoc(doc(db,"jharkila_workers",id),{active:next,hidden:false});
+  showToast(next?"मजदूर फिर चालू कर दिया गया।":"मजदूर का पुराना खाता बंद कर दिया गया। पुराना हिसाब सुरक्षित है।");
+ }catch(e){showToast("बदलाव नहीं हुआ: "+e.message);}
+};
+
+/* ACCOUNT OPEN */
+window.openAccount=id=>{
+let w=workers.find(x=>x.id===id);
+if(!w)return;
+selectedWorker=getWorkerGroup(w);
+$("accountPopup").style.display="flex";
+$("payDate").value=todayISO();
+$("paymentDeleteBox").style.display="none";
+paymentDeleteId=null;
+if(!accountHistoryActive){
+history.pushState({accountPopup:true},"",location.href);
+accountHistoryActive=true;
+}
+renderAccount();
+};
+
+window.closeAccount=()=>{
+$("accountPopup").style.display="none";
+$("paymentDeleteBox").style.display="none";
+paymentDeleteId=null;
+selectedWorker=null;
+if(accountHistoryActive){
+accountHistoryActive=false;
+ignoreNextPopstate=true;
+history.back();
+}
+};
+
+/* ATTENDANCE MATCHING BY PERMANENT WORKER ID */
+function getWorkerDates(worker){
+ const dates=new Set();
+ attendanceData.forEach(row=>{
+  if(["n1Id","n2Id","n3Id","n4Id","n5Id","n6Id"].some(key=>row[key]===worker.id)&&row.date)dates.add(row.date);
+ });
+ return [...dates].sort((a,b)=>dateSort(a)-dateSort(b));
+}
+
+/* ACCOUNT CALCULATION */
+function renderAccount(){
+if(!selectedWorker)return;
+let worker=selectedWorker,dates=getWorkerDates(worker);
+let ids=worker.memberIds||[worker.id];
+let workerPayments=payments.filter(p=>ids.includes(p.workerId));
+workerPayments.sort((a,b)=>dateSort(a.date)-dateSort(b.date)||a.time-b.time);
+
+let days=dates.length,wage=days*DAILY_RATE;
+let advance=workerPayments.filter(p=>p.type==="Advance")
+.reduce((sum,p)=>sum+Number(p.amount||0),0);
+let paid=workerPayments.filter(p=>p.type!=="Advance")
+.reduce((sum,p)=>sum+Number(p.amount||0),0);
+let totalGiven=advance+paid;
+let remaining=wage-totalGiven;
+
+$("accountName").innerText=worker.name+" का हिसाब";
+$("totalDays").innerText=days+" दिन";
+$("totalWage").innerText=money(wage);
+$("totalAdvance").innerText=money(advance);
+$("totalPayment").innerText=money(paid);
+$("totalGiven").innerText=money(totalGiven);
+$("balance").innerText=remaining>=0?money(remaining):money(Math.abs(remaining))+" जमा";
+$("balance").className=remaining>=0?"green":"red";
+
+$("attendanceHistory").innerHTML=dates.length?dates.map(d=>`
+<div class="paymentRow"><div>काम किया</div><strong>${safe(d)}</strong><div>${money(DAILY_RATE)}</div></div>
+`).join(""):'<p class="muted">अभी कोई हाजिरी नहीं मिली।</p>';
+
+const lockClass=isActionUnlocked?"":"actionBtnLocked";
+$("paymentHistory").innerHTML=workerPayments.length?workerPayments.map(p=>`
+<div class="paymentRow">
+<div><strong>${safe(p.type==="Advance"?"Advance":"भुगतान")}</strong>
+<div class="muted">${safe(p.date)} ${p.note?"· "+safe(p.note):""}</div></div>
+<strong>${money(p.amount)}</strong>
+<button class="actionBtn redBtn secActionBtn ${lockClass}" onclick="deletePayment('${p.id}')">🗑️</button>
+</div>`).join(""):'<p class="muted">अभी कोई भुगतान दर्ज नहीं है।</p>';
+}
+
+/* PAYMENT SNAPSHOT */
+onSnapshot(collection(db,"jharkila_payments"),snap=>{
+payments=[];
+snap.forEach(d=>{
+let x=d.data();
+payments.push({
+id:d.id,workerId:x.workerId||"",workerName:x.workerName||"",
+date:x.date||"",type:x.type||"Payment",
+amount:Number(x.amount||0),note:x.note||"",time:x.time||0
+});
+});
+if(selectedWorker)renderAccount();
+});
+
+/* ADD PAYMENT */
+window.addPayment=async()=>{
+if(!selectedWorker)return;
+let date=$("payDate").value,amount=Number($("payAmount").value);
+let type=$("payType").value,note=$("payNote").value.trim();
+if(!date){showToast("भुगतान की तारीख चुनें");return;}
+if(!Number.isFinite(amount)||amount<=0){showToast("सही रकम डालें");return;}
+try{
+await addDoc(collection(db,"jharkila_payments"),{
+workerId:selectedWorker.id,workerName:selectedWorker.name,
+date:isoToDDMMYYYY(date),type,amount,note,time:Date.now()
+});
+$("payAmount").value="";$("payNote").value="";
+showToast("भुगतान का रिकॉर्ड Save हो गया ✓");
+}catch(e){showToast("Save नहीं हुआ: "+e.message);}
+};
+
+/* PAYMENT DELETE - INLINE CONFIRMATION */
+window.deletePayment=id=>{
+if(!isActionUnlocked){
+openPasswordPrompt({kind:"payment",id});
+return;
+}
+paymentDeleteId=id;
+$("paymentDeleteBox").style.display="block";
+};
+
+window.cancelPaymentDelete=()=>{
+paymentDeleteId=null;
+$("paymentDeleteBox").style.display="none";
+};
+
+window.confirmPaymentDelete=async()=>{
+if(!isActionUnlocked){
+$("paymentDeleteBox").style.display="none";
+openPasswordPrompt({kind:"payment",id:paymentDeleteId});
+return;
+}
+if(!paymentDeleteId)return;
+
+try{
+await deleteDoc(doc(db,"jharkila_payments",paymentDeleteId));
+paymentDeleteId=null;
+$("paymentDeleteBox").style.display="none";
+showToast("पैसा Delete हो गया ✓");
+}catch(e){
+showToast("Delete नहीं हुआ: "+e.message);
+}
+};
+
+/* EDIT DAILY DATA */
+window.editData=async id=>{
+if(!isActionUnlocked){
+openPasswordPrompt({kind:"editMain",id});
+return;
+}
+try{
+let snap=await getDoc(doc(db,"jharkila",id));
+if(!snap.exists())return;
+let x=snap.data();
+editOriginalData=x;
+$("e_date").value=x.date||"";
+$("e_datePicker").value=ddmmyyyyToISO(x.date||"");
+["n1","n2","n3","n4","n5","n6"].forEach((key,i)=>{$("e"+(i+1)).value=x[key]||"";});
+editId=id;$("editPopup").style.display="flex";
+}catch(e){showToast(e.message);}
+};
+
+window.updateData=async()=>{
+if(!isActionUnlocked){
+closePopup();
+openPasswordPrompt({kind:"editMain",id:editId});
+return;
+}
+if(!editId)return;
+try{
+let data={date:$("e_date").value};
+for(let i=1;i<=6;i++)data["n"+i]=$("e"+i).value.trim();
+for(let i=1;i<=6;i++){
+ const key="n"+i,oldName=String(editOriginalData?.[key]||"").trim(),newName=String(data[key]||"").trim();
+ data[key+"Id"]=(normalizeName(oldName)===normalizeName(newName))?(editOriginalData?.[key+"Id"]||""):await getOrCreateWorkerId(newName);
+}
+await updateDoc(doc(db,"jharkila",editId),data);
+closePopup();
+showToast("डेटा Update हो गया ✓");
+}catch(e){showToast(e.message);}
+};
+window.closePopup=()=>{$("editPopup").style.display="none";editId=null;editOriginalData=null;};
+
+/* EDIT NOTE */
+window.editNoteData=async id=>{
+if(!isActionUnlocked){
+openPasswordPrompt({kind:"editNote",id});
+return;
+}
+try{
+let snap=await getDoc(doc(db,"jharkila_note",id));
+if(!snap.exists())return;
+$("editNote").value=snap.data().text||"";
+noteEditId=id;$("notePopup").style.display="flex";
+}catch(e){showToast(e.message);}
+};
+window.updateNote=async()=>{
+if(!isActionUnlocked){
+closeNotePopup();
+openPasswordPrompt({kind:"editNote",id:noteEditId});
+return;
+}
+if(!noteEditId)return;
+try{
+await updateDoc(doc(db,"jharkila_note",noteEditId),{text:$("editNote").value.trim()});
+closeNotePopup();
+showToast("नोट Update हो गया ✓");
+}catch(e){showToast(e.message);}
+};
+window.closeNotePopup=()=>{$("notePopup").style.display="none";noteEditId=null;};
+
+/* DELETE DAILY DATA / NOTE */
+window.openDeletePopup=(id,type)=>{
+if(!isActionUnlocked){
+openPasswordPrompt({kind:"main_or_note",id,type});
+return;
+}
+deleteId=id;
+deleteType=type;
+
+$("deleteMessage").innerText=
+type==="note"?"क्या आप यह नोट Delete करना चाहते हैं?":
+"क्या आप इस डेटा को Delete करना चाहते हैं?";
+
+$("deletePopup").style.display="flex";
+};
+
+window.closeDeletePopup=()=>{
+deleteId=null;
+deleteType="";
+$("deletePopup").style.display="none";
+};
+
+window.confirmDelete=async()=>{
+if(!isActionUnlocked){
+$("deletePopup").style.display="none";
+openPasswordPrompt({kind:"main_or_note",id:deleteId,type:deleteType});
+return;
+}
+if(!deleteId)return;
+
+try{
+if(deleteType==="main"){
+await deleteDoc(doc(db,"jharkila",deleteId));
+}
+else if(deleteType==="note"){
+await deleteDoc(doc(db,"jharkila_note",deleteId));
+}
+
+closeDeletePopup();
+showToast("रिकॉर्ड Delete हो गया ✓");
+
+}catch(e){
+showToast("Delete नहीं हुआ: "+e.message);
+}
+};
+
+/* PRINT */
+window.printData=()=>window.print();
+
+updateSecurityUI();
+
+</script>
+
+<script src="pwa.js"></script>
+</body>
+</html>
