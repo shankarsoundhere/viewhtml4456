@@ -25,21 +25,16 @@ ul{margin:0;padding-left:18px;text-align:left}
 .back{text-align:center;margin-top:15px}
 .back a{color:#176b2d}
 .modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;padding:12px;overflow-y:auto}
-#workDatesModal{z-index:20}
 .modalBox{background:white;max-width:500px;width:100%;margin:25px auto;padding:15px;border-radius:8px}
-.close{float:right;border:0;background:#dc3545;color:white;padding:7px 12px;border-radius:5px;cursor:pointer}
+.close{float:right;border:0;background:#dc3545;color:white;padding:7px 12px;border-radius:5px}
 .summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}
 .summary div{background:#f1f3f5;padding:10px;border-radius:5px;text-align:center}
 .summary strong{display:block;font-size:18px;margin-top:5px}
-.clickableCard{cursor:pointer;border:1px solid #28a745;background:#f4fff6!important}
-.clickableCard:active{background:#d9f5df!important}
-.tapHint{display:block;font-size:11px;color:#176b2d;margin-top:4px;font-weight:bold}
-.workDatesTable th:first-child,.workDatesTable td:first-child{width:60px}
 .accountTable{font-size:12px;margin-top:10px}
 .accountTable th{background:#eee}
 .green{color:green}
 .red{color:#dc3545}
-.empty{text-align:center;color:#777;padding:12px}
+.empty{text-align:center;color:#777;padding:12px;grid-column:1/-1}
 
 .totalBtn{
 width:100%;
@@ -108,7 +103,7 @@ body{background:white;padding:0;display:block}
 <h3 id="accountName">लेबर खाता</h3>
 
 <div class="summary">
-<div class="clickableCard" onclick="openWorkDatesModal()">कुल काम<strong id="totalDays">0</strong><small class="tapHint">तारीख देखें</small></div>
+<div>कुल काम<strong id="totalDays">0</strong></div>
 <div>कुल मजदूरी<strong id="totalWage">₹0</strong></div>
 <div>Advance<strong id="totalAdvance" class="green">₹0</strong></div>
 <div>अब तक कितना दिए<strong id="totalPayment" class="green">₹0</strong></div>
@@ -125,23 +120,6 @@ body{background:white;padding:0;display:block}
 </table>
 <div id="paymentEmpty" class="empty" style="display:none">
 अभी कोई भुगतान या एडवांस नहीं है।
-</div>
-</div>
-</div>
-
-<!-- WORK DATES POPUP MODAL -->
-<div class="modal" id="workDatesModal">
-<div class="modalBox">
-<button class="close" onclick="closeWorkDatesModal()">बंद करें ✕</button>
-<h3 id="workDatesTitle">📅 काम की तारीखें</h3>
-<table class="accountTable workDatesTable">
-<thead>
-<tr><th>क्र.</th><th>तारीख</th></tr>
-</thead>
-<tbody id="workDatesList"></tbody>
-</table>
-<div id="workDatesEmpty" class="empty" style="display:none">
-अभी कोई हाजिरी नहीं है।
 </div>
 </div>
 </div>
@@ -169,10 +147,6 @@ import {collection,onSnapshot}
 from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
 
 const DAILY_RATE=350;
-const HINDI_MONTHS=[
-"जनवरी","फरवरी","मार्च","अप्रैल","मई","जून",
-"जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"
-];
 
 let attendance=[];
 let workers=[];
@@ -199,18 +173,60 @@ if(yy.length===2)yy="20"+yy;
 return Number(yy+mm+dd);
 }
 
-function formatHindiDate(d){
-let p=String(d||"").split("-");
-if(p.length!==3)return d;
-let day=Number(p[0]);
-let monthIndex=Number(p[1])-1;
-let year=p[2].length===2?"20"+p[2]:p[2];
-if(!day||monthIndex<0||monthIndex>11)return d;
-return day+" "+HINDI_MONTHS[monthIndex]+" "+year;
-}
-
 function money(n){
 return "₹"+Number(n||0).toLocaleString("en-IN");
+}
+
+/* BUILD WORKER GROUPS */
+function buildGroups(){
+let groups={};
+
+workers.forEach(w=>{
+let key=normalizeName(w.name);
+if(!key)return;
+
+if(!groups[key]){
+groups[key]={
+...w,
+memberIds:[w.id],
+aliases:[...w.aliases],
+active:w.active!==false,
+hidden:w.hidden===true
+};
+}else{
+groups[key].memberIds.push(w.id);
+w.aliases.forEach(a=>{
+if(!groups[key].aliases.some(x=>normalizeName(x)===normalizeName(a))){
+groups[key].aliases.push(a);
+}
+});
+if(w.active!==false)groups[key].active=true;
+if(w.hidden)groups[key].hidden=true;
+}
+});
+
+return groups;
+}
+
+/* MATCH WORKER NAME */
+function matchesWorker(row,w){
+let names=[w.name,...w.aliases]
+.filter(Boolean)
+.map(normalizeName);
+
+return ["n1","n2","n3","n4","n5","n6"].some(key=>{
+let value=normalizeName(row[key]);
+return value&&names.includes(value);
+});
+}
+
+/* COUNT WORK DAYS */
+function getWorkDays(w){
+let workDates=new Set();
+attendance.forEach(row=>{
+if(matchesWorker(row,w))workDates.add(row.date);
+});
+return workDates.size;
 }
 
 /* DAILY ATTENDANCE */
@@ -307,35 +323,13 @@ html+=`
 document.getElementById("mainTable").innerHTML=html;
 }
 
-/* WORKER LIST - HIDDEN WORKERS EXCLUDED */
+/* WORKER LIST - ONLY ACTIVE, NOT HIDDEN, AND WITH ATTENDANCE */
 function renderWorkers(){
 let html="";
-let groups={};
-
-workers.forEach(w=>{
-let key=normalizeName(w.name);
-if(!key)return;
-
-if(!groups[key]){
-groups[key]={
-...w,
-memberIds:[w.id],
-aliases:[...w.aliases],
-hidden:w.hidden
-};
-}else{
-groups[key].memberIds.push(w.id);
-w.aliases.forEach(a=>{
-if(!groups[key].aliases.some(x=>normalizeName(x)===normalizeName(a))){
-groups[key].aliases.push(a);
-}
-});
-if(w.hidden)groups[key].hidden=true;
-}
-});
+let groups=buildGroups();
 
 let visible=Object.values(groups).filter(w=>
-w.active!==false && !w.hidden
+w.active!==false && !w.hidden && getWorkDays(w)>0
 );
 
 visible.forEach(w=>{
@@ -349,18 +343,6 @@ document.getElementById("workerList").innerHTML=
 html||'<div class="empty">अभी कोई लेबर नहीं है।</div>';
 }
 
-/* MATCH WORKER NAME */
-function matchesWorker(row,w){
-let names=[w.name,...w.aliases]
-.filter(Boolean)
-.map(normalizeName);
-
-return ["n1","n2","n3","n4","n5","n6"].some(key=>{
-let value=normalizeName(row[key]);
-return value&&names.includes(value);
-});
-}
-
 /* OPEN ACCOUNT */
 window.openAccount=function(id){
 selectedWorker=workers.find(w=>w.id===id);
@@ -371,18 +353,7 @@ showAccount(id);
 
 window.closeAccount=function(){
 document.getElementById("accountModal").style.display="none";
-document.getElementById("workDatesModal").style.display="none";
 selectedWorker=null;
-};
-
-/* WORK DATES POPUP OPEN / CLOSE */
-window.openWorkDatesModal=function(){
-if(!selectedWorker)return;
-document.getElementById("workDatesModal").style.display="block";
-};
-
-window.closeWorkDatesModal=function(){
-document.getElementById("workDatesModal").style.display="none";
 };
 
 /* ACCOUNT DETAILS */
@@ -403,28 +374,8 @@ if(a&&!aliases.some(v=>normalizeName(v)===normalizeName(a)))aliases.push(a);
 });
 
 let groupedWorker={...w,aliases};
-let workDates=new Set();
-
-attendance.forEach(row=>{
-if(matchesWorker(row,groupedWorker))workDates.add(row.date);
-});
-
-let sortedDates=[...workDates].sort((a,b)=>sortDate(a)-sortDate(b));
-let days=sortedDates.length;
+let days=getWorkDays(groupedWorker);
 let wage=days*DAILY_RATE;
-
-document.getElementById("workDatesTitle").textContent="📅 "+w.name+" - काम की तारीखें";
-let datesHtml="";
-sortedDates.forEach((d,i)=>{
-datesHtml+=`
-<tr>
-<td>${i+1}</td>
-<td>${safe(formatHindiDate(d))}</td>
-</tr>`;
-});
-document.getElementById("workDatesList").innerHTML=datesHtml;
-document.getElementById("workDatesEmpty").style.display=
-sortedDates.length?"none":"block";
 
 let workerPayments=payments.filter(p=>memberIds.includes(p.workerId));
 
@@ -464,7 +415,7 @@ document.getElementById("paymentEmpty").style.display=
 workerPayments.length?"none":"block";
 }
 
-/* ALL WORKERS TOTAL ACCOUNT */
+/* ALL WORKERS TOTAL ACCOUNT - ONLY VISIBLE WORKERS WITH ATTENDANCE */
 window.openTotalAccount=function(){
 document.getElementById("totalModal").style.display="block";
 renderTotalAccount();
@@ -475,43 +426,27 @@ document.getElementById("totalModal").style.display="none";
 };
 
 function renderTotalAccount(){
-let groups={};
-
-workers.forEach(w=>{
-let key=normalizeName(w.name);
-if(!key)return;
-
-if(!groups[key]){
-groups[key]={
-name:w.name,
-aliases:[...w.aliases],
-memberIds:[w.id]
-};
-}else{
-groups[key].memberIds.push(w.id);
-w.aliases.forEach(a=>{
-if(!groups[key].aliases.some(x=>normalizeName(x)===normalizeName(a))){
-groups[key].aliases.push(a);
-}
-});
-}
-});
-
+let groups=buildGroups();
 let totalWage=0;
+let activeMemberIds=new Set();
 
 Object.values(groups).forEach(w=>{
-let workDates=new Set();
-attendance.forEach(row=>{
-if(matchesWorker(row,w))workDates.add(row.date);
-});
-totalWage+=workDates.size*DAILY_RATE;
+if(w.active!==false && !w.hidden){
+let days=getWorkDays(w);
+if(days>0){
+totalWage+=days*DAILY_RATE;
+w.memberIds.forEach(id=>activeMemberIds.add(id));
+}
+}
 });
 
-let totalAdvance=payments
+let validPayments=payments.filter(p=>activeMemberIds.has(p.workerId));
+
+let totalAdvance=validPayments
 .filter(p=>p.type==="Advance")
 .reduce((sum,p)=>sum+p.amount,0);
 
-let totalPayment=payments
+let totalPayment=validPayments
 .filter(p=>p.type!=="Advance")
 .reduce((sum,p)=>sum+p.amount,0);
 
@@ -531,10 +466,6 @@ balanceElement.className=balance>=0?"green":"red";
 /* MODAL CLOSE */
 document.getElementById("accountModal").addEventListener("click",e=>{
 if(e.target.id==="accountModal")closeAccount();
-});
-
-document.getElementById("workDatesModal").addEventListener("click",e=>{
-if(e.target.id==="workDatesModal")closeWorkDatesModal();
 });
 
 document.getElementById("totalModal").addEventListener("click",e=>{
