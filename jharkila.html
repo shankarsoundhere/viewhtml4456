@@ -34,7 +34,7 @@ ul{margin:0;padding-left:18px;text-align:left}
 .accountTable th{background:#eee}
 .green{color:green}
 .red{color:#dc3545}
-.empty{text-align:center;color:#777;padding:12px}
+.empty{text-align:center;color:#777;padding:12px;grid-column:1/-1}
 
 .totalBtn{
 width:100%;
@@ -177,6 +177,58 @@ function money(n){
 return "₹"+Number(n||0).toLocaleString("en-IN");
 }
 
+/* BUILD WORKER GROUPS */
+function buildGroups(){
+let groups={};
+
+workers.forEach(w=>{
+let key=normalizeName(w.name);
+if(!key)return;
+
+if(!groups[key]){
+groups[key]={
+...w,
+memberIds:[w.id],
+aliases:[...w.aliases],
+active:w.active!==false,
+hidden:w.hidden===true
+};
+}else{
+groups[key].memberIds.push(w.id);
+w.aliases.forEach(a=>{
+if(!groups[key].aliases.some(x=>normalizeName(x)===normalizeName(a))){
+groups[key].aliases.push(a);
+}
+});
+if(w.active!==false)groups[key].active=true;
+if(w.hidden)groups[key].hidden=true;
+}
+});
+
+return groups;
+}
+
+/* MATCH WORKER NAME */
+function matchesWorker(row,w){
+let names=[w.name,...w.aliases]
+.filter(Boolean)
+.map(normalizeName);
+
+return ["n1","n2","n3","n4","n5","n6"].some(key=>{
+let value=normalizeName(row[key]);
+return value&&names.includes(value);
+});
+}
+
+/* COUNT WORK DAYS */
+function getWorkDays(w){
+let workDates=new Set();
+attendance.forEach(row=>{
+if(matchesWorker(row,w))workDates.add(row.date);
+});
+return workDates.size;
+}
+
 /* DAILY ATTENDANCE */
 onSnapshot(collection(db,"jharkila"),snap=>{
 attendance=[];
@@ -271,35 +323,13 @@ html+=`
 document.getElementById("mainTable").innerHTML=html;
 }
 
-/* WORKER LIST - HIDDEN WORKERS EXCLUDED */
+/* WORKER LIST - ONLY ACTIVE, NOT HIDDEN, AND WITH ATTENDANCE */
 function renderWorkers(){
 let html="";
-let groups={};
-
-workers.forEach(w=>{
-let key=normalizeName(w.name);
-if(!key)return;
-
-if(!groups[key]){
-groups[key]={
-...w,
-memberIds:[w.id],
-aliases:[...w.aliases],
-hidden:w.hidden
-};
-}else{
-groups[key].memberIds.push(w.id);
-w.aliases.forEach(a=>{
-if(!groups[key].aliases.some(x=>normalizeName(x)===normalizeName(a))){
-groups[key].aliases.push(a);
-}
-});
-if(w.hidden)groups[key].hidden=true;
-}
-});
+let groups=buildGroups();
 
 let visible=Object.values(groups).filter(w=>
-w.active!==false && !w.hidden
+w.active!==false && !w.hidden && getWorkDays(w)>0
 );
 
 visible.forEach(w=>{
@@ -311,18 +341,6 @@ html+=`
 
 document.getElementById("workerList").innerHTML=
 html||'<div class="empty">अभी कोई लेबर नहीं है।</div>';
-}
-
-/* MATCH WORKER NAME */
-function matchesWorker(row,w){
-let names=[w.name,...w.aliases]
-.filter(Boolean)
-.map(normalizeName);
-
-return ["n1","n2","n3","n4","n5","n6"].some(key=>{
-let value=normalizeName(row[key]);
-return value&&names.includes(value);
-});
 }
 
 /* OPEN ACCOUNT */
@@ -356,13 +374,7 @@ if(a&&!aliases.some(v=>normalizeName(v)===normalizeName(a)))aliases.push(a);
 });
 
 let groupedWorker={...w,aliases};
-let workDates=new Set();
-
-attendance.forEach(row=>{
-if(matchesWorker(row,groupedWorker))workDates.add(row.date);
-});
-
-let days=workDates.size;
+let days=getWorkDays(groupedWorker);
 let wage=days*DAILY_RATE;
 
 let workerPayments=payments.filter(p=>memberIds.includes(p.workerId));
@@ -403,7 +415,7 @@ document.getElementById("paymentEmpty").style.display=
 workerPayments.length?"none":"block";
 }
 
-/* ALL WORKERS TOTAL ACCOUNT */
+/* ALL WORKERS TOTAL ACCOUNT - ONLY VISIBLE WORKERS WITH ATTENDANCE */
 window.openTotalAccount=function(){
 document.getElementById("totalModal").style.display="block";
 renderTotalAccount();
@@ -414,43 +426,27 @@ document.getElementById("totalModal").style.display="none";
 };
 
 function renderTotalAccount(){
-let groups={};
-
-workers.forEach(w=>{
-let key=normalizeName(w.name);
-if(!key)return;
-
-if(!groups[key]){
-groups[key]={
-name:w.name,
-aliases:[...w.aliases],
-memberIds:[w.id]
-};
-}else{
-groups[key].memberIds.push(w.id);
-w.aliases.forEach(a=>{
-if(!groups[key].aliases.some(x=>normalizeName(x)===normalizeName(a))){
-groups[key].aliases.push(a);
-}
-});
-}
-});
-
+let groups=buildGroups();
 let totalWage=0;
+let activeMemberIds=new Set();
 
 Object.values(groups).forEach(w=>{
-let workDates=new Set();
-attendance.forEach(row=>{
-if(matchesWorker(row,w))workDates.add(row.date);
-});
-totalWage+=workDates.size*DAILY_RATE;
+if(w.active!==false && !w.hidden){
+let days=getWorkDays(w);
+if(days>0){
+totalWage+=days*DAILY_RATE;
+w.memberIds.forEach(id=>activeMemberIds.add(id));
+}
+}
 });
 
-let totalAdvance=payments
+let validPayments=payments.filter(p=>activeMemberIds.has(p.workerId));
+
+let totalAdvance=validPayments
 .filter(p=>p.type==="Advance")
 .reduce((sum,p)=>sum+p.amount,0);
 
-let totalPayment=payments
+let totalPayment=validPayments
 .filter(p=>p.type!=="Advance")
 .reduce((sum,p)=>sum+p.amount,0);
 
