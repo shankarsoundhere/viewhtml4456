@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -49,6 +50,19 @@ font-weight:bold;
 cursor:pointer;
 }
 .totalBtn:active{background:#0d5020}
+
+/* TOTAL DAYS CLICK */
+.clickDays{
+cursor:pointer;
+color:#176b2d;
+text-decoration:underline;
+}
+
+/* WORK DATES TABLE */
+#workDatesList td{
+padding:10px;
+font-size:15px;
+}
 
 @media(max-width:800px){
 body{display:block;padding:8px}
@@ -103,7 +117,12 @@ body{background:white;padding:0;display:block}
 <h3 id="accountName">लेबर खाता</h3>
 
 <div class="summary">
-<div>कुल काम<strong id="totalDays">0</strong></div>
+<div>
+कुल काम
+<strong id="totalDays" class="clickDays"
+onclick="openWorkDates()">0</strong>
+</div>
+
 <div>कुल मजदूरी<strong id="totalWage">₹0</strong></div>
 <div>Advance<strong id="totalAdvance" class="green">₹0</strong></div>
 <div>अब तक कितना दिए<strong id="totalPayment" class="green">₹0</strong></div>
@@ -121,6 +140,26 @@ body{background:white;padding:0;display:block}
 <div id="paymentEmpty" class="empty" style="display:none">
 अभी कोई भुगतान या एडवांस नहीं है।
 </div>
+</div>
+</div>
+
+<!-- WORK DATES POPUP -->
+<div class="modal" id="workDatesModal">
+<div class="modalBox">
+
+<button class="close" onclick="closeWorkDates()">
+बंद करें ✕
+</button>
+
+<h3 id="workDatesTitle">काम की तारीखें</h3>
+
+<table class="accountTable">
+<thead>
+<tr><th>तारीख</th></tr>
+</thead>
+<tbody id="workDatesList"></tbody>
+</table>
+
 </div>
 </div>
 
@@ -166,15 +205,54 @@ return String(value||"").trim().replace(/\s+/g," ").toLocaleLowerCase("hi");
 function sortDate(d){
 let p=String(d||"").split("-");
 if(p.length!==3)return 0;
-let dd=p[0].padStart(2,"0");
-let mm=p[1].padStart(2,"0");
-let yy=p[2];
+
+let dd,mm,yy;
+
+if(p[0].length===4){
+yy=p[0];mm=p[1];dd=p[2];
+}else{
+dd=p[0];mm=p[1];yy=p[2];
+}
+
+dd=dd.padStart(2,"0");
+mm=mm.padStart(2,"0");
 if(yy.length===2)yy="20"+yy;
+
 return Number(yy+mm+dd);
 }
 
 function money(n){
 return "₹"+Number(n||0).toLocaleString("en-IN");
+}
+
+/* HINDI DATE FORMAT */
+function hindiDate(value){
+
+let p=String(value||"").split("-");
+if(p.length!==3)return value;
+
+let day,month,year;
+
+if(p[0].length===4){
+year=Number(p[0]);
+month=Number(p[1])-1;
+day=Number(p[2]);
+}else{
+day=Number(p[0]);
+month=Number(p[1])-1;
+year=Number(p[2]);
+if(year<100)year+=2000;
+}
+
+let date=new Date(year,month,day);
+
+if(isNaN(date.getTime()))return value;
+
+return date.toLocaleDateString("hi-IN",{
+day:"numeric",
+month:"long",
+year:"numeric"
+});
 }
 
 /* BUILD WORKER GROUPS */
@@ -323,7 +401,7 @@ html+=`
 document.getElementById("mainTable").innerHTML=html;
 }
 
-/* WORKER LIST - ONLY ACTIVE, NOT HIDDEN, AND WITH ATTENDANCE */
+/* WORKER LIST */
 function renderWorkers(){
 let html="";
 let groups=buildGroups();
@@ -353,6 +431,7 @@ showAccount(id);
 
 window.closeAccount=function(){
 document.getElementById("accountModal").style.display="none";
+closeWorkDates();
 selectedWorker=null;
 };
 
@@ -415,7 +494,57 @@ document.getElementById("paymentEmpty").style.display=
 workerPayments.length?"none":"block";
 }
 
-/* ALL WORKERS TOTAL ACCOUNT - ONLY VISIBLE WORKERS WITH ATTENDANCE */
+/* WORK DATES POPUP */
+window.openWorkDates=function(){
+
+if(!selectedWorker)return;
+
+let group=workers.filter(x=>
+x.name &&
+normalizeName(x.name)===normalizeName(selectedWorker.name)
+);
+
+let aliases=[];
+
+group.forEach(x=>{
+[x.name,...x.aliases].forEach(a=>{
+if(a&&!aliases.some(v=>
+normalizeName(v)===normalizeName(a)
+)){
+aliases.push(a);
+}
+});
+});
+
+let groupedWorker={
+...selectedWorker,
+aliases
+};
+
+let dates=[...new Set(
+attendance
+.filter(row=>matchesWorker(row,groupedWorker))
+.map(row=>row.date)
+)].sort((a,b)=>sortDate(a)-sortDate(b));
+
+document.getElementById("workDatesTitle").textContent=
+selectedWorker.name+" की काम की तारीखें";
+
+document.getElementById("workDatesList").innerHTML=
+dates.map(date=>`
+<tr>
+<td>${safe(hindiDate(date))}</td>
+</tr>
+`).join("");
+
+document.getElementById("workDatesModal").style.display="block";
+};
+
+window.closeWorkDates=function(){
+document.getElementById("workDatesModal").style.display="none";
+};
+
+/* ALL WORKERS TOTAL ACCOUNT */
 window.openTotalAccount=function(){
 document.getElementById("totalModal").style.display="block";
 renderTotalAccount();
@@ -471,6 +600,11 @@ if(e.target.id==="accountModal")closeAccount();
 document.getElementById("totalModal").addEventListener("click",e=>{
 if(e.target.id==="totalModal")closeTotalAccount();
 });
+
+document.getElementById("workDatesModal").addEventListener("click",e=>{
+if(e.target.id==="workDatesModal")closeWorkDates();
+});
+
 </script>
 
 <script src="pwa.js"></script>
