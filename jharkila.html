@@ -26,12 +26,17 @@ ul{margin:0;padding-left:18px;text-align:left}
 .back a{color:#176b2d}
 .modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;padding:12px;overflow-y:auto}
 .modalBox{background:white;max-width:500px;width:100%;margin:25px auto;padding:15px;border-radius:8px}
-.close{float:right;border:0;background:#dc3545;color:white;padding:7px 12px;border-radius:5px;cursor:pointer}
+.close{float:right;border:0;background:#dc3545;color:white;padding:7px 12px;border-radius:5px}
 .summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}
 .summary div{background:#f1f3f5;padding:10px;border-radius:5px;text-align:center}
 .summary strong{display:block;font-size:18px;margin-top:5px}
-.clickableDays{cursor:pointer;border:1px solid #28a745;background:#f4fff6!important}
-.clickableDays:active{background:#d9f5df!important}
+.clickableCard{cursor:pointer;border:1px solid #28a745;background:#f4fff6!important}
+.clickableCard:active{background:#d9f5df!important}
+.tapHint{display:block;font-size:11px;color:#176b2d;margin-top:4px;font-weight:bold}
+.workDatesBox{background:#f8f9fa;border:1px solid #ddd;border-radius:6px;padding:10px;margin:0 0 12px 0}
+.workDatesBox h4{margin:0 0 8px 0;font-size:14px;text-align:center}
+.workDatesGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.workDateItem{background:white;border:1px solid #ccc;border-radius:4px;padding:6px;text-align:center;font-size:13px;font-weight:bold}
 .accountTable{font-size:12px;margin-top:10px}
 .accountTable th{background:#eee}
 .green{color:green}
@@ -105,12 +110,17 @@ body{background:white;padding:0;display:block}
 <h3 id="accountName">लेबर खाता</h3>
 
 <div class="summary">
-<div class="clickableDays" onclick="openWorkDatesModal()">कुल काम<strong id="totalDays">0</strong></div>
+<div class="clickableCard" onclick="toggleWorkDates()">कुल काम<strong id="totalDays">0</strong><small id="workDatesHint" class="tapHint">तारीख देखें ▼</small></div>
 <div>कुल मजदूरी<strong id="totalWage">₹0</strong></div>
 <div>Advance<strong id="totalAdvance" class="green">₹0</strong></div>
 <div>अब तक कितना दिए<strong id="totalPayment" class="green">₹0</strong></div>
 <div>कितना दिए<strong id="totalGiven" class="green">₹0</strong></div>
 <div>इतना देना है।<strong id="balance" class="red">₹0</strong></div>
+</div>
+
+<div id="workDatesBox" class="workDatesBox" style="display:none">
+<h4>📅 काम की तारीखें</h4>
+<div id="workDatesList"></div>
 </div>
 
 <h4>📒 भुगतान / एडवांस हिसाब</h4>
@@ -122,23 +132,6 @@ body{background:white;padding:0;display:block}
 </table>
 <div id="paymentEmpty" class="empty" style="display:none">
 अभी कोई भुगतान या एडवांस नहीं है।
-</div>
-</div>
-</div>
-
-<!-- WORK DATES MODAL -->
-<div class="modal" id="workDatesModal" style="z-index:20;">
-<div class="modalBox">
-<button class="close" onclick="closeWorkDatesModal()">बंद करें ✕</button>
-<h3 id="workDatesTitle">काम किए गए दिन</h3>
-<table class="accountTable">
-<thead>
-<tr><th>क्र.</th><th>तारीख</th></tr>
-</thead>
-<tbody id="workDatesList"></tbody>
-</table>
-<div id="workDatesEmpty" class="empty" style="display:none">
-अभी कोई काम की तारीख दर्ज नहीं है।
 </div>
 </div>
 </div>
@@ -349,39 +342,30 @@ return value&&names.includes(value);
 window.openAccount=function(id){
 selectedWorker=workers.find(w=>w.id===id);
 if(!selectedWorker)return;
+document.getElementById("workDatesBox").style.display="none";
+document.getElementById("workDatesHint").textContent="तारीख देखें ▼";
 document.getElementById("accountModal").style.display="block";
 showAccount(id);
 };
 
 window.closeAccount=function(){
 document.getElementById("accountModal").style.display="none";
-document.getElementById("workDatesModal").style.display="none";
+document.getElementById("workDatesBox").style.display="none";
+document.getElementById("workDatesHint").textContent="तारीख देखें ▼";
 selectedWorker=null;
-currentWorkDates=[];
 };
 
-/* WORK DATES MODAL */
-window.openWorkDatesModal=function(){
-if(!selectedWorker)return;
-document.getElementById("workDatesTitle").textContent="📅 "+selectedWorker.name+" - काम के दिन";
-
-let html="";
-currentWorkDates.forEach((d,i)=>{
-html+=`
-<tr>
-<td>${i+1}</td>
-<td>${safe(d)}</td>
-</tr>`;
-});
-
-document.getElementById("workDatesList").innerHTML=html;
-document.getElementById("workDatesEmpty").style.display=
-currentWorkDates.length?"none":"block";
-document.getElementById("workDatesModal").style.display="block";
-};
-
-window.closeWorkDatesModal=function(){
-document.getElementById("workDatesModal").style.display="none";
+/* TOGGLE WORK DATES */
+window.toggleWorkDates=function(){
+let box=document.getElementById("workDatesBox");
+let hint=document.getElementById("workDatesHint");
+if(box.style.display==="none"){
+box.style.display="block";
+hint.textContent="छुपाएं ▲";
+}else{
+box.style.display="none";
+hint.textContent="तारीख देखें ▼";
+}
 };
 
 /* ACCOUNT DETAILS */
@@ -405,13 +389,22 @@ let groupedWorker={...w,aliases};
 let workDates=new Set();
 
 attendance.forEach(row=>{
-if(matchesWorker(row,groupedWorker)&&row.date)workDates.add(row.date);
+if(matchesWorker(row,groupedWorker))workDates.add(row.date);
 });
 
 currentWorkDates=[...workDates].sort((a,b)=>sortDate(a)-sortDate(b));
 
 let days=currentWorkDates.length;
 let wage=days*DAILY_RATE;
+
+let datesListEl=document.getElementById("workDatesList");
+if(currentWorkDates.length){
+datesListEl.innerHTML='<div class="workDatesGrid">'+
+currentWorkDates.map((d,i)=>`<div class="workDateItem">${i+1}. ${safe(d)}</div>`).join("")+
+'</div>';
+}else{
+datesListEl.innerHTML='<div class="empty">अभी कोई हाजिरी नहीं है।</div>';
+}
 
 let workerPayments=payments.filter(p=>memberIds.includes(p.workerId));
 
@@ -518,10 +511,6 @@ balanceElement.className=balance>=0?"green":"red";
 /* MODAL CLOSE */
 document.getElementById("accountModal").addEventListener("click",e=>{
 if(e.target.id==="accountModal")closeAccount();
-});
-
-document.getElementById("workDatesModal").addEventListener("click",e=>{
-if(e.target.id==="workDatesModal")closeWorkDatesModal();
 });
 
 document.getElementById("totalModal").addEventListener("click",e=>{
