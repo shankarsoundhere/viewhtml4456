@@ -1,120 +1,158 @@
-const CACHE_NAME = "pandal-mistri-v3";
 
-const OFFLINE_PAGE = `
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#28a745">
-<title>Offline</title>
+const CACHE_NAME = "tent-house-v4";
+const OLD_CACHE = "pandal-mistri-v3";
 
-<style>
-html,body{
-    margin:0;
-    width:100%;
-    height:100%;
-    background:white;
-    font-family:Arial,sans-serif;
-}
+const BASE = new URL("./", self.location).href;
 
-.box{
-    height:100%;
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    align-items:center;
-    text-align:center;
-    box-sizing:border-box;
-    padding-bottom:80px;
-}
+const FILES = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./pwa.js",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./light.html",
+  "./jharkila.html",
+  "./pandal.html",
+  "./old.html",
+  "./bakaya.html",
+  "./sound.html",
+  "./bank.html"
+];
 
-.logo{
-    width:185px;
-    height:185px;
-    object-fit:contain;
-    margin-bottom:45px;
-}
-
-.text{
-    font-size:34px;
-    color:#222;
-}
-
-.icon{
-    font-size:42px;
-    margin-right:20px;
-}
-</style>
-</head>
-
-<body>
-<div class="box">
-
-<img class="logo" src="/viewhtml4456/icon-192.png">
-
-<div class="text">
-<span class="icon">☁️❌</span>
-You're offline
-</div>
-
-</div>
-</body>
-</html>
-`;
-
+// Install: जरूरी फाइलें पहले से सेव करें
 self.addEventListener("install", event => {
-    event.waitUntil(
-        caches.open(CACHE_NAME).then(cache => {
-            return cache.addAll([
-                "/viewhtml4456/",
-                "/viewhtml4456/icon-192.png",
-                "/viewhtml4456/icon-512.png",
-                "/viewhtml4456/manifest.json"
-            ]);
-        })
-    );
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(async cache => {
+      await Promise.allSettled(
+        FILES.map(file => cache.add(new URL(file, BASE).href))
+      );
+    })
+  );
 
-    self.skipWaiting();
+  self.skipWaiting();
 });
 
+// Activate: पुराने अपने Cache को हटाएँ
 self.addEventListener("activate", event => {
-    event.waitUntil(
-        caches.keys().then(keys => {
-            return Promise.all(
-                keys
-                .filter(key => key !== CACHE_NAME)
-                .map(key => caches.delete(key))
-            );
-        }).then(() => self.clients.claim())
-    );
+  event.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(
+        keys
+          .filter(key =>
+            key === OLD_CACHE ||
+            (key.startsWith("tent-house-") && key !== CACHE_NAME)
+          )
+          .map(key => caches.delete(key))
+      )
+    ).then(() => self.clients.claim())
+  );
 });
 
-self.addEventListener("fetch", event => {
+// नेटवर्क से नई फाइल लेकर Cache अपडेट करें
+async function updateCache(request) {
+  const response = await fetch(request);
 
-    if (event.request.mode === "navigate") {
+  if (response && response.ok && response.type === "basic") {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put(request, response.clone());
+  }
 
-        event.respondWith(
-            fetch(event.request)
-            .catch(() => {
-                return new Response(OFFLINE_PAGE, {
-                    headers: {
-                        "Content-Type": "text/html; charset=UTF-8"
-                    }
-                });
-            })
-        );
+  return response;
+}
 
-        return;
+// Offline पेज
+function offlinePage() {
+  return new Response(`
+    <!DOCTYPE html>
+    <html lang="hi">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>Offline</title>
+      <style>
+        body {
+          margin:0;
+          height:100vh;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          text-align:center;
+          font-family:Arial;
+          background:#f1f3f6;
+        }
+        h2 { color:#222; }
+      </style>
+    </head>
+    <body>
+      <div>
+        <div style="font-size:55px">📡</div>
+        <h2>इंटरनेट उपलब्ध नहीं है</h2>
+        <p>कृपया इंटरनेट चालू करके दोबारा कोशिश करें।</p>
+        <button onclick="location.reload()">दोबारा खोलें</button>
+      </div>
+    </body>
+    </html>
+  `, {
+    headers: {
+      "Content-Type": "text/html; charset=UTF-8"
     }
+  });
+}
+
+// Fetch: पहले Cache, फिर नेटवर्क
+self.addEventListener("fetch", event => {
+  const request = event.request;
+
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+
+  // दूसरी वेबसाइट की फाइलों में हस्तक्षेप नहीं
+  if (url.origin !== self.location.origin) return;
+
+  if (request.mode === "navigate") {
+
+    const networkUpdate = updateCache(request).catch(() => null);
+
+    event.waitUntil(networkUpdate.then(() => undefined));
 
     event.respondWith(
-        caches.match(event.request)
-        .then(response => {
-            return response || fetch(event.request);
-        })
-        .catch(() => {
-            return new Response("");
-        })
+      (async () => {
+        const cached = await caches.match(request);
+
+        // सेव पेज तुरंत खोलें
+        if (cached) return cached;
+
+        // पहली बार हो तो नेटवर्क से खोलें
+        const fresh = await networkUpdate;
+
+        return fresh || offlinePage();
+      })()
     );
+
+    return;
+  }
+
+  // CSS, JS, JSON, Images आदि
+  event.respondWith(
+    (async () => {
+      const cached = await caches.match(request);
+
+      if (cached) {
+        // Cache से तुरंत दिखाएँ और पीछे अपडेट करें
+        event.waitUntil(
+          updateCache(request).catch(() => undefined)
+        );
+
+        return cached;
+      }
+
+      try {
+        return await updateCache(request);
+      } catch {
+        return new Response("", { status: 503 });
+      }
+    })()
+  );
 });
