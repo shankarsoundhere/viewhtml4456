@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "tent-house-";
-const CACHE_NAME = "tent-house-v2";
+const CACHE_NAME = "tent-house-v9";
 const BASE = new URL("./", self.location).href;
 
 const FILES = [
