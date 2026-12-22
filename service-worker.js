@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "tent-house-";
-const CACHE_NAME = "tent-house-v6";
+const CACHE_NAME = "tent-house-v7";
 const OLD_CACHE = "pandal-mistri-v4";
 const BASE = new URL("./", self.location).href;
 
@@ -14,12 +14,12 @@ const FILES = [
   "./icon-512.png",
   "./light.html",
   "./light-view.html",
-  "./jharkila_2.html",
+  "./jharkila.html",
   "./pandal.html",
   "./pandal-view.html",
   "./old.html",
-  "./bakaya_2.html",
-  "./sound_2.html",
+  "./bakaya.html",
+  "./sound.html",
   "./bank.html"
 ];
 
