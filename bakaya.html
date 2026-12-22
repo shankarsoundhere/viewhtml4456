@@ -32,6 +32,14 @@ font-weight:bold;
 flex-wrap:wrap;
 }
 
+.top.clickable{
+cursor:pointer;
+}
+
+.top.clickable:active span{
+background:#ced6e0;
+}
+
 .top span{
 background:#dfe4ea;
 padding:3px 8px;
@@ -116,6 +124,24 @@ function cleanPhone(phone){
 return String(phone || "").replace(/\s+/g,"").trim();
 }
 
+function escapeHTML(text){
+return String(text || "")
+  .replaceAll("&", "&amp;")
+  .replaceAll("<", "&lt;")
+  .replaceAll(">", "&gt;")
+  .replaceAll('"', "&quot;")
+  .replaceAll("'", "&#039;");
+}
+
+let linksList = [];
+
+window.openLink = function(index){
+let link = linksList[index];
+if(link && link.trim() !== ""){
+  window.open(link.trim(), "_blank");
+}
+};
+
 onSnapshot(colRef,(snap)=>{
 
 let arr=[];
@@ -136,6 +162,7 @@ return (a.time || 0) - (b.time || 0);
 return d1 - d2;
 });
 
+linksList = [];
 let html="";
 let i=0;
 
@@ -157,25 +184,29 @@ if(phone2Call){
 callButtons += `<a href="tel:${phone2Call}" class="btn">📞 Call</a>`;
 }
 
+let itemLink = x.link || "";
+linksList[i] = itemLink;
+let hasLink = itemLink.trim() !== "";
+
 html+=`
 <div class="box">
 
-<div class="top">
-<span>${x.date||"-"}</span>
-<span>${x.work||"-"}</span>
-<span>${x.place||"-"}</span>
+<div class="top ${hasLink ? "clickable" : ""}" ${hasLink ? `onclick="openLink(${i})"` : ""}>
+<span>${escapeHTML(x.date||"-")}</span>
+<span>${escapeHTML(x.work||"-")}</span>
+<span>${escapeHTML(x.place||"-")}</span>
 </div>
 
-<div class="detail">${x.amount||"-"}</div>
+<div class="detail">${escapeHTML(x.amount||"-")}</div>
 
 <div class="bottom">
 
 <div class="nameBox">
-👤 ${x.name||"-"}
+👤 ${escapeHTML(x.name||"-")}
 <span class="toggle" onclick="toggleNumber(${i})">Show</span><br>
 <span class="number" id="num${i}">
-📞 ${phone1 || "-"}
-${phone2 ? `<br>📞 ${phone2}` : ""}
+📞 ${escapeHTML(phone1 || "-")}
+${phone2 ? `<br>📞 ${escapeHTML(phone2)}` : ""}
 </span>
 </div>
 
