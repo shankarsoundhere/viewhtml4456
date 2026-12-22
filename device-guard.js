@@ -73,19 +73,13 @@ function ensureOverlay() {
       <div id="dgIcon" style="font-size:48px;margin-bottom:10px">🚫</div>
       <h2 id="dgTitle" style="margin:0 0 8px;font-size:20px">एक्सेस बंद है</h2>
       <p id="dgMsg" style="margin:0 0 14px;font-size:14px;color:#4b5563;line-height:1.5"></p>
-      <div style="background:#f3f4f6;border-radius:8px;padding:8px 10px;font-family:monospace;font-size:12px;color:#1f2937;word-break:break-all;margin-bottom:14px" class="notranslate" translate="no">
+      <div style="background:#f3f4f6;border-radius:8px;padding:8px 10px;font-family:monospace;font-size:12px;color:#1f2937;word-break:break-all" class="notranslate" translate="no">
         ID: <span id="dgId"></span>
       </div>
-      <button id="dgReloadBtn" type="button" style="width:100%;padding:11px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:14px;font-weight:bold;cursor:pointer">
-        दोबारा जाँचें
-      </button>
     </div>
   `;
 
   document.documentElement.appendChild(el);
-  el.querySelector("#dgReloadBtn").addEventListener("click", () => {
-    location.reload();
-  });
   return el;
 }
 
