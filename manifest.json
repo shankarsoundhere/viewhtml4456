@@ -1,7 +1,7 @@
 
 {
-  "name": "शंकर टेंट हाउस",
-  "short_name": "Tent House",
+  "name": "View",
+  "short_name": "View",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
