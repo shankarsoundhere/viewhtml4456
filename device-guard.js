@@ -105,9 +105,9 @@ function showGuardState(status, deviceId, reason = "") {
 
   if (status === "pending") {
     icon.textContent = "⏳";
-    title.textContent = "Nitish का अनुमति मिलने के बाद खुलेगा (Pending)";
+    title.textContent = "Nitish का अनुमति मिलने के बाद खुलेगा";
     msg.textContent =
-      "नए डिवाइस के लिए Auto-Allow बंद है। Admin से Approve होने के बाद यह पेज खुलेगा।";
+      "By :- Nitish Kumar";
     overlay.style.display = "flex";
     if (document.body) document.body.style.overflow = "hidden";
     return;
