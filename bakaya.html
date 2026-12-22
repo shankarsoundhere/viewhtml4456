@@ -10,6 +10,10 @@
 <meta name="theme-color" content="#28a745">
 
 <style>
+*{
+-webkit-tap-highlight-color: transparent;
+}
+
 body{
 font-family:Arial;
 background:#dcdde1;
@@ -30,14 +34,20 @@ gap:10px;
 font-size:14px;
 font-weight:bold;
 flex-wrap:wrap;
+text-decoration:none;
+color:inherit;
+outline:none;
+border:none;
+-webkit-tap-highlight-color: transparent;
 }
 
-.top.clickable{
-cursor:pointer;
-}
-
-.top.clickable:active span{
-background:#ced6e0;
+.top:focus,
+.top:active,
+.top:visited{
+outline:none;
+text-decoration:none;
+color:inherit;
+background:transparent;
 }
 
 .top span{
@@ -94,6 +104,7 @@ border-radius:25px;
 text-decoration:none;
 font-size:12px;
 font-weight:bold;
+outline:none;
 }
 </style>
 </head>
@@ -124,6 +135,15 @@ function cleanPhone(phone){
 return String(phone || "").replace(/\s+/g,"").trim();
 }
 
+function formatLink(link){
+let l = String(link || "").trim();
+if(!l) return "";
+if(!/^https?:\/\//i.test(l)){
+  l = "https://" + l;
+}
+return l;
+}
+
 function escapeHTML(text){
 return String(text || "")
   .replaceAll("&", "&amp;")
@@ -132,15 +152,6 @@ return String(text || "")
   .replaceAll('"', "&quot;")
   .replaceAll("'", "&#039;");
 }
-
-let linksList = [];
-
-window.openLink = function(index){
-let link = linksList[index];
-if(link && link.trim() !== ""){
-  window.open(link.trim(), "_blank");
-}
-};
 
 onSnapshot(colRef,(snap)=>{
 
@@ -162,7 +173,6 @@ return (a.time || 0) - (b.time || 0);
 return d1 - d2;
 });
 
-linksList = [];
 let html="";
 let i=0;
 
@@ -177,25 +187,30 @@ let phone2Call = cleanPhone(phone2);
 let callButtons = "";
 
 if(phone1Call){
-callButtons += `<a href="tel:${phone1Call}" class="btn">📞 Call</a>`;
+callButtons += `<a href="tel:${escapeHTML(phone1Call)}" class="btn">📞 Call</a>`;
 }
 
 if(phone2Call){
-callButtons += `<a href="tel:${phone2Call}" class="btn">📞 Call</a>`;
+callButtons += `<a href="tel:${escapeHTML(phone2Call)}" class="btn">📞 Call</a>`;
 }
 
-let itemLink = x.link || "";
-linksList[i] = itemLink;
-let hasLink = itemLink.trim() !== "";
+let itemLink = formatLink(x.link);
+let topHTML = itemLink
+  ? `<a class="top" href="${escapeHTML(itemLink)}" target="_blank" rel="noopener noreferrer">
+       <span>${escapeHTML(x.date||"-")}</span>
+       <span>${escapeHTML(x.work||"-")}</span>
+       <span>${escapeHTML(x.place||"-")}</span>
+     </a>`
+  : `<div class="top">
+       <span>${escapeHTML(x.date||"-")}</span>
+       <span>${escapeHTML(x.work||"-")}</span>
+       <span>${escapeHTML(x.place||"-")}</span>
+     </div>`;
 
 html+=`
 <div class="box">
 
-<div class="top ${hasLink ? "clickable" : ""}" ${hasLink ? `onclick="openLink(${i})"` : ""}>
-<span>${escapeHTML(x.date||"-")}</span>
-<span>${escapeHTML(x.work||"-")}</span>
-<span>${escapeHTML(x.place||"-")}</span>
-</div>
+${topHTML}
 
 <div class="detail">${escapeHTML(x.amount||"-")}</div>
 
