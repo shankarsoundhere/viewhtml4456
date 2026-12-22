@@ -1,4 +1,4 @@
-import { db, doc, getDoc, setDoc, onSnapshot } from "./firebase.js";
+import { db, doc, getDoc, setDoc, onSnapshot, collection, addDoc } from "./firebase.js";
 
 const DEVICE_ID_KEY = "shankar_view_device_id_v1";
 const OVERLAY_ID = "shankar-device-guard-overlay";
@@ -138,17 +138,18 @@ async function initDeviceGuard() {
     console.warn("Device policy read warning:", err);
   }
 
+  const now = Date.now();
+  const page = currentPageName();
+  const platform = detectPlatform();
+
   try {
     const snap = await getDoc(deviceRef);
-    const now = Date.now();
-    const page = currentPageName();
-
     if (!snap.exists()) {
       const initialStatus = autoAllow ? "active" : "pending";
       await setDoc(deviceRef, {
         deviceId,
         deviceName: detectDeviceName(),
-        platform: detectPlatform(),
+        platform,
         status: initialStatus,
         registeredAt: now,
         lastSeen: now,
@@ -159,16 +160,39 @@ async function initDeviceGuard() {
     } else {
       await setDoc(
         deviceRef,
-        {
-          lastSeen: now,
-          lastPage: page,
-          platform: detectPlatform()
-        },
+        { lastSeen: now, lastPage: page, platform },
         { merge: true }
       );
     }
   } catch (err) {
     console.warn("Device register/heartbeat warning:", err);
+  }
+
+  // पेज विज़िट हिस्ट्री (हर 60 सेकंड या पेज बदलने पर 1 रिकॉर्ड)
+  const throttleKey = `shankar_last_visit_${deviceId}`;
+  let shouldLogVisit = true;
+  try {
+    const prevRaw = sessionStorage.getItem(throttleKey);
+    if (prevRaw) {
+      const prev = JSON.parse(prevRaw);
+      if (prev.page === page && now - Number(prev.ts || 0) < 60000) {
+        shouldLogVisit = false;
+      }
+    }
+  } catch {}
+
+  if (shouldLogVisit) {
+    try {
+      await addDoc(collection(db, "devices", deviceId, "visits"), {
+        deviceId,
+        page,
+        platform,
+        visitedAt: now
+      });
+      sessionStorage.setItem(throttleKey, JSON.stringify({ page, ts: now }));
+    } catch (err) {
+      console.warn("Visit history write warning:", err);
+    }
   }
 
   onSnapshot(
