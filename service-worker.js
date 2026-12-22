@@ -1,6 +1,5 @@
 const CACHE_PREFIX = "tent-house-";
 const CACHE_NAME = "tent-house-v7";
-const OLD_CACHE = "pandal-mistri-v4";
 const BASE = new URL("./", self.location).href;
 
 const FILES = [
