@@ -94,10 +94,10 @@ function showGuardState(status, deviceId, reason = "") {
 
   if (status === "blocked") {
     icon.textContent = "🚫";
-    title.textContent = "यह डिवाइस Block है";
+    title.textContent = "This Device is Blocked";
     msg.textContent = reason
       ? `कारण: ${reason}`
-      : "Admin द्वारा इस डिवाइस पर एक्सेस बंद कर दिया गया है।";
+      : "Nitish के द्वारा इस ID को बंद कर दिया गया है।";
     overlay.style.display = "flex";
     if (document.body) document.body.style.overflow = "hidden";
     return;
@@ -105,7 +105,7 @@ function showGuardState(status, deviceId, reason = "") {
 
   if (status === "pending") {
     icon.textContent = "⏳";
-    title.textContent = "अनुमति का इंतज़ार (Pending)";
+    title.textContent = "Nitish का अनुमति मिलने के बाद खुलेगा (Pending)";
     msg.textContent =
       "नए डिवाइस के लिए Auto-Allow बंद है। Admin से Approve होने के बाद यह पेज खुलेगा।";
     overlay.style.display = "flex";
